@@ -1,15 +1,884 @@
 <!DOCTYPE html>
-<html data-color-mode="light" data-dark-theme="dark" data-light-theme="light" lang="zh-CN">
+<html lang="zh-CN">
 <head>
-    <meta content="text/html; charset=utf-8" http-equiv="content-type" />
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <link href='https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/Primer/21.0.7/primer.css' rel='stylesheet' />
-    
-    <link rel="icon" href="https://static.quitw.org/img/miku.jpg"><script>
-        let theme = localStorage.getItem("meek_theme") || "light";
-        document.documentElement.setAttribute("data-color-mode", theme);
-    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("meek_theme");if(t==="light"||t==="dark"){document.querySelector('meta[name="color-scheme"]').content=t}}catch(e){}</script>
+<style>/* Gmeek built-in stylesheet. base.html puts it inline into every page. */
+
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #16181c);
+  --fg: light-dark(#1f2328, #e3e5e8);
+  --muted: light-dark(#59636e, #9aa1aa);
+  --line: light-dark(#e4e7eb, #2c3038);
+  --control: light-dark(#8c959f, #6b7280);
+  --surface: light-dark(#f5f6f8, #1f2228);
+  --link: light-dark(#6941c6, #c4b5fd);
+  /* Decorative only (top line, avatar ring, pin, borders). Not for text. */
+  --accent: light-dark(#a78bfa, #c4b5fd);
+  --accent-tint: color-mix(in oklab, var(--accent) 12%, var(--bg));
+  --syn-comment: light-dark(#5f6b76, #9aa1aa);
+  --syn-keyword: light-dark(#a3204b, #f09bb8);
+  --syn-string: light-dark(#1a6334, #8fd19e);
+  --syn-constant: light-dark(#0b4f9e, #9cc3f5);
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --radius: 6px;
+  --radius-small: 4px;
+  --measure: 42rem;
+  --gutter: 16px;
+  --toc-width: 14rem;
+  --hit: 44px;
+  --fade: 150ms;
+  accent-color: var(--link);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-padding-top: 16px;
+}
+
+body {
+  margin: 0;
+  border-top: 3px solid var(--accent);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 40rem) {
+  body { font-size: 1.0625rem; }
+}
+
+a {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color var(--fade), background-color var(--fade), border-color var(--fade), text-decoration-color var(--fade);
+}
+
+@media (hover: hover) {
+  a:hover { text-decoration-thickness: 2px; }
+}
+
+button, input, summary {
+  font: inherit;
+  color: inherit;
+  transition: color var(--fade), background-color var(--fade), border-color var(--fade);
+}
+
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+p, li, dd, blockquote { text-wrap: pretty; }
+
+svg { flex: none; }
+
+.visually-hidden:where(:not(:focus-within, :active)),
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 16px;
+  background: var(--bg);
+  color: var(--link);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+}
+
+/* ---------- Page frame ---------- */
+.frame {
+  width: min(100% - 2 * var(--gutter), var(--measure));
+  margin-inline: auto;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-block: 16px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.site-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--hit);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-inline: -10px;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+.icon-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+@media (hover: hover) {
+  .icon-btn:hover { color: var(--fg); background: var(--surface); }
+}
+
+.theme-toggle > span { display: inline-grid; place-items: center; }
+.theme-toggle > .theme-to-light { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle > .theme-to-light { display: inline-grid; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle > .theme-to-dark { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle > .theme-to-light { display: inline-grid; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle > .theme-to-dark { display: none; }
+}
+
+.site-footer {
+  margin-top: 64px;
+  padding-block: 24px 32px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.site-footer p { margin: 0 0 4px; }
+.site-footer a { color: inherit; }
+.site-footer time { font-variant-numeric: tabular-nums; }
+
+/* ---------- Home page ---------- */
+/* Tag colors come from the GitHub labels. base.html sets --tag for each c-xxxxxx class. */
+.tag-btn, .row-tag, .post-meta a {
+  /* Lift very dark label colors in dark mode, so they stay visible. */
+  --tag-ink: light-dark(var(--tag, var(--muted)), color-mix(in oklab, var(--tag, var(--muted)) 78%, white));
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--tag-ink);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--fg) 25%, transparent);
+}
+
+.tag-btn .dot { margin: 0; }
+
+.subtitle {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+.filters {
+  display: grid;
+  gap: 12px;
+}
+
+.search {
+  position: relative;
+}
+
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  translate: 0 -50%;
+  fill: var(--muted);
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  min-height: var(--hit);
+  padding: 8px 12px 8px 36px;
+  background: var(--bg);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+}
+
+.search input::placeholder { color: var(--muted); opacity: 1; }
+
+.tag-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  line-height: 1.2;
+}
+
+/* Extend the hit area to 44px without a larger chip. */
+.tag-btn::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.tag-btn .count {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-btn[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--fg);
+  font-weight: 600;
+}
+
+/* A selected tag chip takes the color of its tag. "All" stays neutral. */
+.tag-btn[aria-pressed="true"]:not([data-tag=""]) {
+  background: color-mix(in oklab, var(--tag-ink) 16%, var(--bg));
+  border-color: color-mix(in oklab, var(--tag-ink) 70%, var(--fg));
+}
+
+@media (hover: hover) {
+  .tag-btn:hover { border-color: color-mix(in oklab, var(--tag-ink) 60%, var(--fg)); }
+  .tag-btn[data-tag=""]:hover { border-color: var(--control); }
+  .tag-btn[aria-pressed="true"][data-tag=""]:hover { border-color: var(--fg); }
+}
+
+.filter-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 32px 0 0;
+  color: var(--muted);
+}
+
+.archive-group { margin-top: 32px; }
+
+.archive-group h2 {
+  margin: 0 0 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.archive-pinned h2 { border-bottom-color: var(--accent); }
+
+.pin {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 8px;
+  vertical-align: -2px;
+  fill: var(--accent);
+}
+
+.post-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  transition: background-color var(--fade), box-shadow var(--fade);
+}
+
+/* Tint the row under the pointer, 8px past the text on each side. */
+@media (hover: hover) {
+  .post-row:hover {
+    background: var(--accent-tint);
+    box-shadow: -8px 0 0 var(--accent-tint), 8px 0 0 var(--accent-tint);
+  }
+}
+
+.row-date {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row-title {
+  display: block;
+  padding-block: 8px;
+  color: var(--fg);
+  text-decoration-line: none;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  .row-title:hover { color: var(--link); text-decoration-line: underline; }
+}
+
+.row-tags {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  margin: -12px 0 0 -6px;
+}
+
+.row-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: var(--hit);
+  min-height: 32px;
+  padding-inline: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-decoration-line: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .row-tag:hover { color: var(--link); text-decoration-line: underline; }
+}
+
+@media (min-width: 40rem) {
+  .post-list { grid-template-columns: max-content minmax(0, 1fr) auto; }
+  .row-tags {
+    grid-column: 3;
+    justify-content: flex-end;
+    margin: 0 -6px 0 0;
+  }
+  .row-tag { justify-content: flex-end; min-height: var(--hit); }
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+}
+
+/* ---------- Post page ---------- */
+.post-header { margin-bottom: 24px; }
+
+.post-title {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 40rem) {
+  .post-title { font-size: 2.25rem; }
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.post-meta time { font-variant-numeric: tabular-nums; }
+
+.post-meta a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  color: inherit;
+}
+
+/* Extend short links to a 44px hit area without uneven gaps. */
+.post-meta a::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: min(0px, (100% - var(--hit)) / 2);
+}
+
+@media (hover: hover) {
+  .post-meta a:hover { color: var(--link); }
+}
+
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc ol ol { padding-left: 16px; }
+
+.toc a {
+  display: block;
+  padding-block: 12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-decoration-line: none;
+}
+
+@media (hover: hover) {
+  .toc a:hover { color: var(--link); text-decoration-line: underline; }
+}
+
+.toc-inline {
+  margin-bottom: 24px;
+  padding-inline: 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.toc-inline summary {
+  min-height: var(--hit);
+  padding-block: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toc-inline[open] { padding-bottom: 8px; }
+
+.toc-side { display: none; }
+
+.toc-title {
+  margin: 0 0 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@media (min-width: 75rem) {
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(100% - 2 * var(--gutter), var(--measure)) minmax(0, 1fr);
+    column-gap: 32px;
+  }
+  /* Auto margins would size the item to its content. Stretch it to the track. */
+  .post-layout > .frame { grid-column: 2; grid-row: 1; width: auto; min-width: 0; margin-inline: 0; }
+  .toc-inline { display: none; }
+  .toc-side {
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    width: min(100%, var(--toc-width));
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    padding-left: 16px;
+    border-left: 2px solid var(--accent);
+    overscroll-behavior: contain;
+  }
+}
+
+.bottom-text {
+  margin: 32px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.comments-btn {
+  width: 100%;
+  min-height: var(--hit);
+  margin-top: 32px;
+  padding: 8px 16px;
+  background: var(--bg);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+}
+
+.comments-btn .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+@media (hover: hover) {
+  .comments-btn:hover { background: var(--surface); }
+}
+
+#comments:not(:empty) { margin-top: 32px; }
+
+/* ---------- Post body (GitHub Markdown API output) ---------- */
+.post-body > :first-child { margin-top: 0; }
+.post-body > :last-child { margin-bottom: 0; }
+
+.post-body :where(p, ul, ol, dl, blockquote, pre, details, table, hr,
+  .highlight, .code-block, .markdown-alert, markdown-accessiblity-table, .table-scroll) {
+  margin-block: 0 1rem;
+}
+
+.post-body :where(p, li, dd, blockquote, h1, h2, h3, h4, h5, h6) { overflow-wrap: anywhere; }
+
+.post-body :where(h1, h2, h3, h4, h5, h6) {
+  margin: 2rem 0 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  scroll-margin-top: 24px;
+}
+
+.post-body h1 { font-size: 1.625rem; }
+.post-body h2 { font-size: 1.375rem; }
+.post-body h3 { font-size: 1.125rem; }
+.post-body :where(h4, h5, h6) { font-size: 1rem; }
+.post-body h6 { color: var(--muted); }
+
+.post-body .anchor { display: none; }
+
+.post-body svg.octicon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  vertical-align: text-bottom;
+}
+
+.post-body :where(ul, ol) { padding-left: 1.5em; }
+.post-body :where(ul, ol) :where(ul, ol) { margin-bottom: 0; }
+.post-body li + li { margin-top: 0.25em; }
+.post-body li > p { margin-bottom: 0.5em; }
+
+.post-body dt { font-weight: 600; }
+.post-body dd { margin: 0 0 0.5em 1.5em; }
+
+.post-body blockquote {
+  margin-inline: 0;
+  padding: 0 16px;
+  color: var(--muted);
+  border-left: 3px solid var(--line);
+}
+
+.post-body blockquote > :last-child { margin-bottom: 0; }
+
+.post-body hr {
+  height: 0;
+  margin-block: 32px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.post-body img,
+.post-body video {
+  max-width: 100%;
+  height: auto;
+}
+
+.post-body :where(code, kbd, samp, pre) { font-family: var(--font-mono); }
+
+.post-body code {
+  padding: 0.15em 0.35em;
+  background: var(--surface);
+  border-radius: var(--radius-small);
+  font-size: 0.875em;
+}
+
+.post-body pre {
+  padding: 16px 3rem 16px 16px;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 4;
+  overflow-wrap: normal;
+}
+
+.post-body pre code {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: inherit;
+  white-space: pre;
+}
+
+.post-body kbd {
+  display: inline-block;
+  padding: 0.1em 0.4em;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-small);
+  font-size: 0.8125em;
+  line-height: 1.4;
+}
+
+/* Tables scroll inside their own box. */
+.post-body :where(markdown-accessiblity-table, .table-scroll) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.post-body > table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.post-body table {
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-body :where(markdown-accessiblity-table, .table-scroll) table { margin-bottom: 0; }
+
+.post-body :where(th, td) {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  text-align: start;
+}
+
+.post-body th {
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.post-body :where(th, td)[align="center"] { text-align: center; }
+.post-body :where(th, td)[align="right"] { text-align: end; }
+
+.post-body details {
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.post-body summary {
+  min-height: var(--hit);
+  padding-block: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.post-body details[open] { padding-bottom: 8px; }
+.post-body details[open] > summary { margin-bottom: 8px; }
+
+.post-body .contains-task-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.post-body .contains-task-list .contains-task-list { padding-left: 1.5em; }
+
+.post-body .task-list-item-checkbox {
+  margin: 0 0.5em 0 0;
+  vertical-align: middle;
+}
+
+.post-body .markdown-alert {
+  padding: 8px 16px;
+  border-left: 4px solid var(--link);
+}
+
+.post-body .markdown-alert > :last-child { margin-bottom: 0; }
+
+.post-body .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.post-body .markdown-alert-title svg { vertical-align: baseline; }
+.post-body :where(.markdown-alert-warning, .markdown-alert-caution) { border-left-color: var(--fg); }
+
+.post-body .footnotes {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.post-body sup a,
+.post-body .data-footnote-backref { text-decoration-line: none; }
+
+.post-body g-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+  font-size: 1.15em;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  vertical-align: -0.075em;
+}
+
+.post-body mjx-container[display="true"] {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 4px;
+}
+
+/* Syntax colors for the pl-* classes of the GitHub API. */
+.pl-c { color: var(--syn-comment); }
+.pl-k, .pl-ent, .pl-md, .pl-ii, .pl-bu { color: var(--syn-keyword); }
+.pl-s, .pl-pds, .pl-sr, .pl-mi1 { color: var(--syn-string); }
+.pl-c1, .pl-en, .pl-e, .pl-v, .pl-mh { color: var(--syn-constant); }
+.pl-s1, .pl-smi, .pl-pse { color: inherit; }
+.pl-mb { font-weight: 600; }
+.pl-mi { font-style: italic; }
+.pl-ii, .pl-bu { text-decoration-line: underline; }
+
+/* Copy button for code blocks. */
+.post-body .code-block {
+  position: relative;
+}
+
+.post-body .code-block > pre { margin: 0; }
+
+.copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+}
+
+.copy-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}
+
+.copy-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.copy-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.copy-btn .icon-check,
+.copy-btn[data-copied] .icon-copy { display: none; }
+.copy-btn[data-copied] .icon-check { display: block; }
+
+@media (hover: hover) {
+  .copy-btn:hover { color: var(--fg); border-color: var(--control); }
+}
+
+.copy-tip {
+  padding: 0 6px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.copy-tip:not(:empty) { opacity: 1; }</style>
+<style>.c-f9d0c4{--tag:#f9d0c4}.c-0091bd{--tag:#0091bd}.c-303030{--tag:#303030}.c-1d63ed{--tag:#1d63ed}.c-5a2a82{--tag:#5a2a82}.c-4cae4c{--tag:#4cae4c}.c-e86aa3{--tag:#e86aa3}.c-f54d27{--tag:#f54d27}.c-1f2328{--tag:#1f2328}.c-79d4fd{--tag:#79d4fd}.c-185886{--tag:#185886}.c-fc7203{--tag:#fc7203}.c-009639{--tag:#009639}.c-00005b{--tag:#00005b}.c-f8c31a{--tag:#f8c31a}.c-ff7700{--tag:#ff7700}.c-37abc7{--tag:#37abc7}.c-fbca04{--tag:#fbca04}.c-1d76db{--tag:#1d76db}.c-0e8a16{--tag:#0e8a16}</style>
+
+
+<link rel="icon" href="https://static.quitw.org/img/miku.jpg">
+
 <meta name="description" content="双十一于京东购入，实付 1179 元，于 10 月 15 日晚上拿到手，持续使用至本文发布时（约两周）。">
 <meta property="og:title" content="ROG Falchion(魔导士) RX Low Profile 键盘使用体验">
 <meta property="og:description" content="双十一于京东购入，实付 1179 元，于 10 月 15 日晚上拿到手，持续使用至本文发布时（约两周）。">
@@ -17,71 +886,46 @@
 <meta property="og:url" content="https://blog.quitw.org/post/5.html">
 <meta property="og:image" content="https://static.quitw.org/img/miku.jpg">
 <title>ROG Falchion(魔导士) RX Low Profile 键盘使用体验</title>
+<noscript><style>#commentsButton{display:none}</style></noscript>
 
 
 
 </head>
-<style>
-body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 24px auto;padding: 40px;font-size: 16px;font-family: system-ui, -apple-system, "Segoe UI", sans-serif;line-height: 1.5;}
-#header{display:flex;padding-bottom:8px;border-bottom: 1px solid var(--borderColor-muted, var(--color-border-muted));margin-bottom: 16px;}
-#footer {margin-top:64px; text-align: center;font-size: 0.875rem;}
-
-</style>
-
-<style>
-.postTitle{margin: auto 0;font-size:40px;font-weight:bold;}
-.title-right{display:flex;margin:auto 0 0 auto;}
-.title-right .circle{padding: 14px 16px;margin-right:8px;}
-.Label{color: #fff;margin-left:4px;}
-.listLabels{margin-bottom:12px;white-space:nowrap;display:flex;}
-.listLabels object{max-height:16px;max-width:24px;}
-#postBody{border-bottom: 1px solid var(--color-border-default);padding-bottom:36px;max-width:70ch;}
-#postBody hr{height:2px;}
-.markdown-body table{margin:auto;margin-bottom:16px;}
-#cmButton{height:48px;margin-top:48px;}
-#comments{margin-top:64px;}
-.g-emoji{font-size:24px;}
-@media (max-width: 600px) {
-    body {padding: 8px;}
-    .postTitle{font-size:24px;}
-}
-
-</style>
-
-
-
-
 <body>
-    <header id="header">
-<h1 class="postTitle">ROG Falchion(魔导士) RX Low Profile 键盘使用体验</h1>
-<div class="title-right">
-    <a href="../index.html" id="buttonHome" class="btn btn-invisible circle" title="首页">
-        <svg class="octicon" width="16" height="16">
-            <path id="pathHome" fill-rule="evenodd"></path>
-        </svg>
-    </a>
-    
-    <a href="https://github.com/purple4pur/purple4pur.github.io/issues/5" target="_blank" rel="noopener noreferrer" class="btn btn-invisible circle" title="Issue">
-        <svg class="octicon" width="16" height="16">
-            <path id="pathIssue" fill-rule="evenodd"></path>
-        </svg>
-    </a>
-    
-
-    <button type="button" class="btn btn-invisible circle" onclick="modeSwitch();" title="切换主题">
-        <svg class="octicon" width="16" height="16" >
-            <path id="themeSwitch" fill-rule="evenodd"></path>
-        </svg>
-    </button>
-
-</div>
+<a class="skip-link visually-hidden" href="#content">跳到正文</a>
+<header class="site-header frame">
+    <p class="site-title"><a class="brand" href="../index.html"><img src="https://static.quitw.org/img/miku.jpg" alt="" width="32" height="32"><span>Purple4pur&#39;s Canvas</span></a></p>
+    <nav class="site-nav" aria-label="站点链接">
+        <a class="icon-btn" href="../rss.xml" aria-label="RSS" title="RSS"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M2.002 2.725a.75.75 0 0 1 .797-.699C8.79 2.42 13.58 7.21 13.974 13.201a.75.75 0 0 1-1.497.098 10.502 10.502 0 0 0-9.776-9.776.747.747 0 0 1-.7-.798ZM2.84 7.05h-.002a7.002 7.002 0 0 1 6.113 6.111.75.75 0 0 1-1.49.178 5.503 5.503 0 0 0-4.8-4.8.75.75 0 0 1 .179-1.489ZM2 13a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z"></path></svg></a>
+        <button type="button" class="icon-btn theme-toggle" id="themeToggle">
+            <span class="theme-to-dark" title="切换到深色主题"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M9.598 1.591a.75.75 0 01.785-.175 7 7 0 11-8.967 8.967.75.75 0 01.961-.96 5.5 5.5 0 007.046-7.046.75.75 0 01.175-.786zm1.616 1.945a7 7 0 01-7.678 7.678 5.5 5.5 0 107.678-7.678z"></path></svg><span class="visually-hidden">切换到深色主题</span></span>
+            <span class="theme-to-light" title="切换到浅色主题"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 10.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V.75A.75.75 0 018 0zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 018 13zM2.343 2.343a.75.75 0 011.061 0l1.06 1.061a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zm9.193 9.193a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061l-1.061-1.06a.75.75 0 010-1.061zM16 8a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0116 8zM3 8a.75.75 0 01-.75.75H.75a.75.75 0 010-1.5h1.5A.75.75 0 013 8zm10.657-5.657a.75.75 0 010 1.061l-1.061 1.06a.75.75 0 11-1.06-1.06l1.06-1.06a.75.75 0 011.06 0zm-9.193 9.193a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.061-1.06l1.06-1.061a.75.75 0 011.061 0z"></path></svg><span class="visually-hidden">切换到浅色主题</span></span>
+        </button>
+        <noscript><style>#themeToggle{display:none}</style></noscript>
+    </nav>
 </header>
-    <main id="content">
-<div class="listLabels">
-    <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-10-29</span>
-    <span class="Label LabelName" style="background-color:#0E8A16;color:#1f2328"><a style="color:inherit" href="../tag.html#评测">评测</a></span><span class="Label LabelName" style="background-color:#F9D0C4;color:#1f2328"><a style="color:inherit" href="../tag.html#3C数码">3C数码</a></span>
-</div>
-<div class="markdown-body" id="postBody"><p>双十一于京东购入，实付 1179 元，于 10 月 15 日晚上拿到手，持续使用至本文发布时（约两周）。</p>
+<main id="content">
+
+<article class="post">
+<header class="post-header frame">
+    <h1 class="post-title">ROG Falchion(魔导士) RX Low Profile 键盘使用体验</h1>
+    <p class="post-meta">
+        <time datetime="2024-10-29">2024-10-29</time>
+        <span aria-hidden="true">·</span><a class="c-0e8a16" href="../index.html#tag=%E8%AF%84%E6%B5%8B"><span class="dot" aria-hidden="true"></span>评测</a>
+        <span aria-hidden="true">·</span><a class="c-f9d0c4" href="../index.html#tag=3C%E6%95%B0%E7%A0%81"><span class="dot" aria-hidden="true"></span>3C数码</a>
+        <span aria-hidden="true">·</span><a href="https://github.com/purple4pur/purple4pur.github.io/issues/5" target="_blank" rel="noopener noreferrer">来源</a>
+    </p>
+</header>
+<div class="post-layout">
+<nav class="toc toc-side" id="tocSide" aria-label="目录" hidden>
+    <p class="toc-title">目录</p>
+</nav>
+<div class="frame">
+    <details class="toc toc-inline" id="tocInline" hidden>
+        <summary>目录</summary>
+        <nav aria-label="目录"></nav>
+    </details>
+    <div class="markdown-body post-body" id="postBody"><p>双十一于京东购入，实付 1179 元，于 10 月 15 日晚上拿到手，持续使用至本文发布时（约两周）。</p>
 <h3>Pros</h3>
 <ul>
 <li><strong>非常好矮光轴</strong></li>
@@ -141,116 +985,241 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 24px auto;
 </ul>
 <p>默认的中亮度下，黄色明显要暗于其他颜色，尤其是在彩虹灯效下，黄色旁边就是非常亮眼的绿色，显得黄色的按键可读性很差。在更高的亮度下没有这方面的可读性问题。</p>
 <h3>总评</h3>
-<p>本键盘是完美达到，甚至大大超过我预期的，如果要打分的话我肯定会给 10/10。键盘作为我使用最多的桌面设备，它极大增加了我的工作娱乐幸福感。这下是真信 ROG 了！</p>
-<div style="font-size:small;margin-top:8px;float:right;">Published under (CC-BY-SA). Feel free to comment or share :)</div>
-
-<button class="btn btn-block" type="button" onclick="openComments()" id="cmButton">评论</button>
-<div class="comments" id="comments"></div>
+<p>本键盘是完美达到，甚至大大超过我预期的，如果要打分的话我肯定会给 10/10。键盘作为我使用最多的桌面设备，它极大增加了我的工作娱乐幸福感。这下是真信 ROG 了！</p></div>
+    <div class="bottom-text">Published under (CC-BY-SA). Feel free to comment or share :)</div>
+    <button type="button" class="comments-btn" id="commentsButton">评论 <span class="count">(1)</span></button>
+    <div id="comments"></div>
+</div>
+</div>
+</article>
 
 </main>
-    <footer id="footer"><div id="footer1">Copyright © <span id="copyrightYear"></span> <a href="../index.html">Purple4pur&#39;s Canvas</a></div>
-<div id="footer2">
-    <span id="runday"></span>
-    <span><a href="../sitemap.txt" target="_blank">Sitemap</a> • </span>
-    <span><a href="https://github.com/purple4pur/purple4pur.github.io" target="_blank">Source Code</a> • </span>
-    <span>Powered by <a href="https://meekdai.com/Gmeek.html" target="_blank" rel="noopener noreferrer">Gmeek</a> - <a href="https://github.com/purple4pur/Gmeek" target="_blank" rel="noopener noreferrer">forked</a></span>
-</div>
-
-
+<footer class="site-footer frame">
+<p>© 2026 <a href="../index.html">Purple4pur&#39;s Canvas</a><span aria-hidden="true"> · </span><a href="../rss.xml">RSS</a><span aria-hidden="true"> · </span><a href="../sitemap.txt">Sitemap</a><span aria-hidden="true"> · </span><a href="https://github.com/purple4pur/purple4pur.github.io">Source code</a></p>
+<p><span id="runDays" hidden></span>Powered by <a href="https://meekdai.com/Gmeek.html" target="_blank" rel="noopener noreferrer">Gmeek</a> (<a href="https://github.com/purple4pur/Gmeek" target="_blank" rel="noopener noreferrer">fork</a>)<span aria-hidden="true"> · </span>
+</p>
 <script>
-var now=new Date();
-document.getElementById("copyrightYear").innerHTML=now.getFullYear();
-
-if("10/23/2024"!=""){
-    var startSite=new Date("10/23/2024");
-    var diff=now.getTime()-startSite.getTime();
-    var diffDay=Math.floor(diff/(1000*60*60*24));
-    document.getElementById("runday").innerHTML="本站存活 "+diffDay+" 天"+" • ";
-}
-</script></footer>
-</body>
-<script>
-var IconList={"github": "M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z", "home": "M6.906.664a1.749 1.749 0 0 1 2.187 0l5.25 4.2c.415.332.657.835.657 1.367v7.019A1.75 1.75 0 0 1 13.25 15h-3.5a.75.75 0 0 1-.75-.75V9H7v5.25a.75.75 0 0 1-.75.75h-3.5A1.75 1.75 0 0 1 1 13.25V6.23c0-.531.242-1.034.657-1.366l5.25-4.2Zm1.25 1.171a.25.25 0 0 0-.312 0l-5.25 4.2a.25.25 0 0 0-.094.196v7.019c0 .138.112.25.25.25H5.5V8.25a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 .75.75v5.25h2.75a.25.25 0 0 0 .25-.25V6.23a.25.25 0 0 0-.094-.195Z", "moon": "M9.598 1.591a.75.75 0 01.785-.175 7 7 0 11-8.967 8.967.75.75 0 01.961-.96 5.5 5.5 0 007.046-7.046.75.75 0 01.175-.786zm1.616 1.945a7 7 0 01-7.678 7.678 5.5 5.5 0 107.678-7.678z", "sun": "M8 10.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V.75A.75.75 0 018 0zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 018 13zM2.343 2.343a.75.75 0 011.061 0l1.06 1.061a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zm9.193 9.193a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061l-1.061-1.06a.75.75 0 010-1.061zM16 8a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0116 8zM3 8a.75.75 0 01-.75.75H.75a.75.75 0 010-1.5h1.5A.75.75 0 013 8zm10.657-5.657a.75.75 0 010 1.061l-1.061 1.06a.75.75 0 11-1.06-1.06l1.06-1.06a.75.75 0 011.06 0zm-9.193 9.193a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.061-1.06l1.06-1.061a.75.75 0 011.061 0z", "sync": "M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"};
-var utterancesLoad=0;
-
-let themeSettings={
-    "dark": ["dark","moon","#00f0ff","dark-blue"],
-    "light": ["light","sun","#ff5000","github-light"],
-    "auto": ["auto","sync","","preferred-color-scheme"]
-};
-function changeTheme(mode, icon, color, utheme){
-    document.documentElement.setAttribute("data-color-mode",mode);
-    document.getElementById("themeSwitch").setAttribute("d",value=IconList[icon]);
-    document.getElementById("themeSwitch").parentNode.style.color=color;
-    if(utterancesLoad==1){utterancesTheme(utheme);}
-}
-function modeSwitch(){
-    let currentMode=document.documentElement.getAttribute('data-color-mode');
-    let newMode = currentMode === "light" ? "dark" : currentMode === "dark" ? "auto" : "light";
-    localStorage.setItem("meek_theme", newMode);
-    if(themeSettings[newMode]){
-        changeTheme(...themeSettings[newMode]);
+(() => {
+    const days = Math.floor((Date.now() - new Date("10/23/2024").getTime()) / 86400000);
+    const runDays = document.getElementById("runDays");
+    if (days >= 0) {
+        runDays.textContent = "\u672c\u7ad9\u5b58\u6d3b " + days + " \u5929" + " · ";
+        runDays.hidden = false;
     }
-}
-function utterancesTheme(theme){
-    const message={type:'set-theme',theme: theme};
-    const iframe=document.getElementsByClassName('utterances-frame')[0];
-    iframe.contentWindow.postMessage(message,'https://utteranc.es');
-}
-if(themeSettings[theme]){changeTheme(...themeSettings[theme]);}
-console.log("\n %c Gmeek last https://github.com/Meekdai/Gmeek \n","padding:5px 0;background:#02d81d;color:#fff");
+})();
+</script>
+</footer>
+<script>
+(() => {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    const media = matchMedia("(prefers-color-scheme: dark)");
+    const key = "meek_theme";
+    const stored = () => {
+        try {
+            const value = localStorage.getItem(key);
+            return value === "light" || value === "dark" ? value : null;
+        } catch (error) {
+            return null;
+        }
+    };
+    const current = () => meta.content === "light" || meta.content === "dark" ? meta.content : (media.matches ? "dark" : "light");
+    const syncComments = () => {
+        const frame = document.querySelector("iframe.utterances-frame");
+        if (frame) {
+            frame.contentWindow.postMessage({type: "set-theme", theme: "github-" + current()}, "https://utteranc.es");
+        }
+    };
+    window.meekCommentTheme = () => "github-" + current();
+    document.getElementById("themeToggle").addEventListener("click", () => {
+        const target = current() === "dark" ? "light" : "dark";
+        const system = media.matches ? "dark" : "light";
+        try {
+            if (target === system) {
+                localStorage.removeItem(key);
+            } else {
+                localStorage.setItem(key, target);
+            }
+        } catch (error) {}
+        meta.content = target === system ? "light dark" : target;
+        syncComments();
+    });
+    addEventListener("storage", (event) => {
+        if (event.key === key || event.key === null) {
+            meta.content = stored() || "light dark";
+            syncComments();
+        }
+    });
+    media.addEventListener("change", syncComments);
+})();
 </script>
 
 <script>
-document.getElementById("pathHome").setAttribute("d",IconList["home"]);
-document.getElementById("pathIssue").setAttribute("d",IconList["github"]);
-cmButton=document.getElementById("cmButton");
-    span=document.createElement("span");
-    span.setAttribute("class","Counter");
-    span.innerHTML="1";
-    cmButton.appendChild(span);
+(() => {
+    const body = document.getElementById("postBody");
+    const text = {"copied": "\u5df2\u590d\u5236", "failed": "\u590d\u5236\u5931\u8d25", "loading": "\u52a0\u8f7d\u4e2d\u2026", "table": "\u8868\u683c"};
 
+    // Scroll boxes: focusable only while their content overflows.
+    const scrollers = new Set();
+    const syncScroller = (box) => {
+        if (box.scrollWidth > box.clientWidth) {
+            box.tabIndex = 0;
+        } else {
+            box.removeAttribute("tabindex");
+        }
+    };
+    const resizeObserver = new ResizeObserver((entries) => entries.forEach((entry) => syncScroller(entry.target)));
 
-function openComments(){
-    cm=document.getElementById("comments");
-    cmButton=document.getElementById("cmButton");
-    cmButton.disabled=true;
-    cmButton.innerHTML="loading";
-    span=document.createElement("span");
-    span.setAttribute("class","AnimatedEllipsis");
-    cmButton.appendChild(span);
+    for (const table of body.querySelectorAll("table")) {
+        let box = table.parentElement;
+        if (!box.matches("markdown-accessiblity-table")) {
+            box = document.createElement("div");
+            box.className = "table-scroll";
+            table.before(box);
+            box.append(table);
+        }
+        box.setAttribute("role", "region");
+        box.setAttribute("aria-label", table.querySelector("caption")?.textContent || text.table);
+        scrollers.add(box);
+    }
 
-    script=document.createElement("script");
-    script.setAttribute("src","https://utteranc.es/client.js");
-    script.setAttribute("repo","purple4pur/purple4pur.github.io");
-    script.setAttribute("issue-term","title");
-    
-    if(localStorage.getItem("meek_theme")=="dark"){script.setAttribute("theme","dark-blue");}
-    else if(localStorage.getItem("meek_theme")=="light") {script.setAttribute("theme","github-light");}
-    else{script.setAttribute("theme","preferred-color-scheme");}
-    
-    script.setAttribute("crossorigin","anonymous");
-    script.setAttribute("async","");
-    cm.appendChild(script);
+    // Table of contents from the h2 and h3 headings.
+    const tocSide = document.getElementById("tocSide");
+    const tocInline = document.getElementById("tocInline");
+    const headings = [...body.querySelectorAll("h2, h3")].filter((heading) => !heading.closest(".footnotes") && !heading.matches(".sr-only"));
+    if (tocSide && tocInline && headings.length >= 3) {
+        const used = new Set();
+        const makeId = (heading) => {
+            const base = heading.textContent.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^\p{L}\p{N}_-]/gu, "") || "section";
+            let id = base;
+            for (let n = 2; used.has(id) || document.getElementById(id); n++) {
+                id = base + "-" + n;
+            }
+            return id;
+        };
+        const list = document.createElement("ol");
+        let parent = null;
+        for (const heading of headings) {
+            if (!heading.id) heading.id = makeId(heading);
+            used.add(heading.id);
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = "#" + heading.id;
+            link.textContent = heading.textContent.trim();
+            item.append(link);
+            if (heading.tagName === "H3" && parent) {
+                let sub = parent.querySelector("ol");
+                if (!sub) {
+                    sub = document.createElement("ol");
+                    parent.append(sub);
+                }
+                sub.append(item);
+            } else {
+                list.append(item);
+                parent = heading.tagName === "H2" ? item : null;
+            }
+        }
+        tocInline.querySelector("nav").append(list.cloneNode(true));
+        tocSide.append(list);
+        tocInline.hidden = false;
+        tocSide.hidden = false;
+        try {
+            if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+        } catch (error) {}
+    }
 
-    int=self.setInterval("iFrameLoading()",200);
-}
+    // Copy buttons for code blocks.
+    const copyTemplate = document.getElementById("copyTemplate");
+    if (copyTemplate) {
+        let count = 0;
+        for (const pre of body.querySelectorAll("pre")) {
+            let block = pre.parentElement;
+            if (!block.classList.contains("highlight") || block.children.length !== 1) {
+                block = document.createElement("div");
+                pre.before(block);
+                block.append(pre);
+            }
+            block.classList.add("code-block");
+            if (!pre.id) pre.id = "code-" + ++count;
+            const copy = copyTemplate.content.firstElementChild.cloneNode(true);
+            copy.querySelector("button").setAttribute("commandfor", pre.id);
+            block.prepend(copy);
+            scrollers.add(pre);
+        }
 
-function iFrameLoading(){
-    var utterances=document.getElementsByClassName('utterances');
-    if(utterances.length==1){
-        if(utterances[0].style.height!=""){
-            utterancesLoad=1;
-            int=window.clearInterval(int);
-            document.getElementById("cmButton").style.display="none";
-            console.log("utterances Load OK");
+        const timers = new WeakMap();
+        let lastMessage = "";
+        const report = (button, ok) => {
+            const tip = button.nextElementSibling;
+            clearTimeout(timers.get(button));
+            button.removeAttribute("data-copied");
+            let message = ok ? text.copied : text.failed;
+            if (message === lastMessage) message += "\u00A0";
+            lastMessage = message;
+            tip.textContent = "";
+            if (ok) button.setAttribute("data-copied", "");
+            requestAnimationFrame(() => { tip.textContent = message; });
+            timers.set(button, setTimeout(() => {
+                button.removeAttribute("data-copied");
+                tip.textContent = "";
+            }, 2000));
+        };
+        const copyText = async (button, target) => {
+            try {
+                await navigator.clipboard.writeText(target.innerText.replace(/\n$/, ""));
+                report(button, true);
+            } catch (error) {
+                report(button, false);
+            }
+        };
+        if ("CommandEvent" in window) {
+            document.addEventListener("command", (event) => {
+                if (event.command === "--copy") copyText(event.source, event.target);
+            }, true);
+        } else {
+            document.addEventListener("click", (event) => {
+                if (event.defaultPrevented) return;
+                const button = event.target.closest('button[command="--copy"]');
+                const target = button && document.getElementById(button.getAttribute("commandfor"));
+                if (target) copyText(button, target);
+            });
         }
     }
-}
 
+    scrollers.forEach((box) => resizeObserver.observe(box));
 
-
+    // Comments load from utteranc.es only after a click.
+    const commentsButton = document.getElementById("commentsButton");
+    if (commentsButton) {
+        commentsButton.addEventListener("click", () => {
+            const comments = document.getElementById("comments");
+            commentsButton.textContent = text.loading;
+            const script = document.createElement("script");
+            script.src = "https://utteranc.es/client.js";
+            script.setAttribute("repo", "purple4pur/purple4pur.github.io");
+            script.setAttribute("issue-term", "title");
+            script.setAttribute("theme", window.meekCommentTheme ? window.meekCommentTheme() : "preferred-color-scheme");
+            script.crossOrigin = "anonymous";
+            script.async = true;
+            const observer = new MutationObserver(() => {
+                const frame = comments.querySelector("iframe.utterances-frame");
+                if (!frame) return;
+                observer.disconnect();
+                frame.addEventListener("load", () => {
+                    const hadFocus = document.activeElement === commentsButton;
+                    commentsButton.remove();
+                    if (hadFocus) {
+                        comments.tabIndex = -1;
+                        comments.focus({preventScroll: true});
+                    }
+                }, {once: true});
+            });
+            observer.observe(comments, {childList: true, subtree: true});
+            comments.append(script);
+        }, {once: true});
+    }
+})();
 </script>
 <script defer src='https://cloud.umami.is/script.js' data-website-id='cfd90545-def3-4dd7-ba67-2f9fb7be4165'></script><script defer src='https://app.rybbit.io/api/script.js' data-site-id='1687'></script><script src='//instant.page/5.2.0' type='module' integrity='sha384-jnZyxPjiipYXnSU0ygqeac2q7CVYMbh84q0uHVRRxEtvFPiQYbXWUorga2aqZJ0z'></script>
 
+</body>
 </html>

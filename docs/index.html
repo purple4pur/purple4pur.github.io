@@ -1,15 +1,884 @@
 <!DOCTYPE html>
-<html data-color-mode="light" data-dark-theme="dark" data-light-theme="light" lang="zh-CN">
+<html lang="zh-CN">
 <head>
-    <meta content="text/html; charset=utf-8" http-equiv="content-type" />
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <link href='https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/Primer/21.0.7/primer.css' rel='stylesheet' />
-    
-    <link rel="icon" href="https://static.quitw.org/img/miku.jpg"><script>
-        let theme = localStorage.getItem("meek_theme") || "light";
-        document.documentElement.setAttribute("data-color-mode", theme);
-    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("meek_theme");if(t==="light"||t==="dark"){document.querySelector('meta[name="color-scheme"]').content=t}}catch(e){}</script>
+<style>/* Gmeek built-in stylesheet. base.html puts it inline into every page. */
+
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #16181c);
+  --fg: light-dark(#1f2328, #e3e5e8);
+  --muted: light-dark(#59636e, #9aa1aa);
+  --line: light-dark(#e4e7eb, #2c3038);
+  --control: light-dark(#8c959f, #6b7280);
+  --surface: light-dark(#f5f6f8, #1f2228);
+  --link: light-dark(#6941c6, #c4b5fd);
+  /* Decorative only (top line, avatar ring, pin, borders). Not for text. */
+  --accent: light-dark(#a78bfa, #c4b5fd);
+  --accent-tint: color-mix(in oklab, var(--accent) 12%, var(--bg));
+  --syn-comment: light-dark(#5f6b76, #9aa1aa);
+  --syn-keyword: light-dark(#a3204b, #f09bb8);
+  --syn-string: light-dark(#1a6334, #8fd19e);
+  --syn-constant: light-dark(#0b4f9e, #9cc3f5);
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --radius: 6px;
+  --radius-small: 4px;
+  --measure: 42rem;
+  --gutter: 16px;
+  --toc-width: 14rem;
+  --hit: 44px;
+  --fade: 150ms;
+  accent-color: var(--link);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-padding-top: 16px;
+}
+
+body {
+  margin: 0;
+  border-top: 3px solid var(--accent);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 40rem) {
+  body { font-size: 1.0625rem; }
+}
+
+a {
+  color: var(--link);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color var(--fade), background-color var(--fade), border-color var(--fade), text-decoration-color var(--fade);
+}
+
+@media (hover: hover) {
+  a:hover { text-decoration-thickness: 2px; }
+}
+
+button, input, summary {
+  font: inherit;
+  color: inherit;
+  transition: color var(--fade), background-color var(--fade), border-color var(--fade);
+}
+
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+p, li, dd, blockquote { text-wrap: pretty; }
+
+svg { flex: none; }
+
+.visually-hidden:where(:not(:focus-within, :active)),
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 16px;
+  background: var(--bg);
+  color: var(--link);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+}
+
+/* ---------- Page frame ---------- */
+.frame {
+  width: min(100% - 2 * var(--gutter), var(--measure));
+  margin-inline: auto;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-block: 16px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.site-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--hit);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-inline: -10px;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+.icon-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+@media (hover: hover) {
+  .icon-btn:hover { color: var(--fg); background: var(--surface); }
+}
+
+.theme-toggle > span { display: inline-grid; place-items: center; }
+.theme-toggle > .theme-to-light { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle > .theme-to-light { display: inline-grid; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle > .theme-to-dark { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle > .theme-to-light { display: inline-grid; }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle > .theme-to-dark { display: none; }
+}
+
+.site-footer {
+  margin-top: 64px;
+  padding-block: 24px 32px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.site-footer p { margin: 0 0 4px; }
+.site-footer a { color: inherit; }
+.site-footer time { font-variant-numeric: tabular-nums; }
+
+/* ---------- Home page ---------- */
+/* Tag colors come from the GitHub labels. base.html sets --tag for each c-xxxxxx class. */
+.tag-btn, .row-tag, .post-meta a {
+  /* Lift very dark label colors in dark mode, so they stay visible. */
+  --tag-ink: light-dark(var(--tag, var(--muted)), color-mix(in oklab, var(--tag, var(--muted)) 78%, white));
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--tag-ink);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--fg) 25%, transparent);
+}
+
+.tag-btn .dot { margin: 0; }
+
+.subtitle {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+.filters {
+  display: grid;
+  gap: 12px;
+}
+
+.search {
+  position: relative;
+}
+
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  translate: 0 -50%;
+  fill: var(--muted);
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  min-height: var(--hit);
+  padding: 8px 12px 8px 36px;
+  background: var(--bg);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+}
+
+.search input::placeholder { color: var(--muted); opacity: 1; }
+
+.tag-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  line-height: 1.2;
+}
+
+/* Extend the hit area to 44px without a larger chip. */
+.tag-btn::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.tag-btn .count {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-btn[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--fg);
+  font-weight: 600;
+}
+
+/* A selected tag chip takes the color of its tag. "All" stays neutral. */
+.tag-btn[aria-pressed="true"]:not([data-tag=""]) {
+  background: color-mix(in oklab, var(--tag-ink) 16%, var(--bg));
+  border-color: color-mix(in oklab, var(--tag-ink) 70%, var(--fg));
+}
+
+@media (hover: hover) {
+  .tag-btn:hover { border-color: color-mix(in oklab, var(--tag-ink) 60%, var(--fg)); }
+  .tag-btn[data-tag=""]:hover { border-color: var(--control); }
+  .tag-btn[aria-pressed="true"][data-tag=""]:hover { border-color: var(--fg); }
+}
+
+.filter-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 32px 0 0;
+  color: var(--muted);
+}
+
+.archive-group { margin-top: 32px; }
+
+.archive-group h2 {
+  margin: 0 0 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.archive-pinned h2 { border-bottom-color: var(--accent); }
+
+.pin {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 8px;
+  vertical-align: -2px;
+  fill: var(--accent);
+}
+
+.post-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  transition: background-color var(--fade), box-shadow var(--fade);
+}
+
+/* Tint the row under the pointer, 8px past the text on each side. */
+@media (hover: hover) {
+  .post-row:hover {
+    background: var(--accent-tint);
+    box-shadow: -8px 0 0 var(--accent-tint), 8px 0 0 var(--accent-tint);
+  }
+}
+
+.row-date {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row-title {
+  display: block;
+  padding-block: 8px;
+  color: var(--fg);
+  text-decoration-line: none;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  .row-title:hover { color: var(--link); text-decoration-line: underline; }
+}
+
+.row-tags {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  margin: -12px 0 0 -6px;
+}
+
+.row-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: var(--hit);
+  min-height: 32px;
+  padding-inline: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-decoration-line: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .row-tag:hover { color: var(--link); text-decoration-line: underline; }
+}
+
+@media (min-width: 40rem) {
+  .post-list { grid-template-columns: max-content minmax(0, 1fr) auto; }
+  .row-tags {
+    grid-column: 3;
+    justify-content: flex-end;
+    margin: 0 -6px 0 0;
+  }
+  .row-tag { justify-content: flex-end; min-height: var(--hit); }
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+}
+
+/* ---------- Post page ---------- */
+.post-header { margin-bottom: 24px; }
+
+.post-title {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 40rem) {
+  .post-title { font-size: 2.25rem; }
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.post-meta time { font-variant-numeric: tabular-nums; }
+
+.post-meta a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  color: inherit;
+}
+
+/* Extend short links to a 44px hit area without uneven gaps. */
+.post-meta a::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: min(0px, (100% - var(--hit)) / 2);
+}
+
+@media (hover: hover) {
+  .post-meta a:hover { color: var(--link); }
+}
+
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toc ol ol { padding-left: 16px; }
+
+.toc a {
+  display: block;
+  padding-block: 12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-decoration-line: none;
+}
+
+@media (hover: hover) {
+  .toc a:hover { color: var(--link); text-decoration-line: underline; }
+}
+
+.toc-inline {
+  margin-bottom: 24px;
+  padding-inline: 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.toc-inline summary {
+  min-height: var(--hit);
+  padding-block: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toc-inline[open] { padding-bottom: 8px; }
+
+.toc-side { display: none; }
+
+.toc-title {
+  margin: 0 0 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@media (min-width: 75rem) {
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(100% - 2 * var(--gutter), var(--measure)) minmax(0, 1fr);
+    column-gap: 32px;
+  }
+  /* Auto margins would size the item to its content. Stretch it to the track. */
+  .post-layout > .frame { grid-column: 2; grid-row: 1; width: auto; min-width: 0; margin-inline: 0; }
+  .toc-inline { display: none; }
+  .toc-side {
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    width: min(100%, var(--toc-width));
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    padding-left: 16px;
+    border-left: 2px solid var(--accent);
+    overscroll-behavior: contain;
+  }
+}
+
+.bottom-text {
+  margin: 32px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.comments-btn {
+  width: 100%;
+  min-height: var(--hit);
+  margin-top: 32px;
+  padding: 8px 16px;
+  background: var(--bg);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+}
+
+.comments-btn .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+@media (hover: hover) {
+  .comments-btn:hover { background: var(--surface); }
+}
+
+#comments:not(:empty) { margin-top: 32px; }
+
+/* ---------- Post body (GitHub Markdown API output) ---------- */
+.post-body > :first-child { margin-top: 0; }
+.post-body > :last-child { margin-bottom: 0; }
+
+.post-body :where(p, ul, ol, dl, blockquote, pre, details, table, hr,
+  .highlight, .code-block, .markdown-alert, markdown-accessiblity-table, .table-scroll) {
+  margin-block: 0 1rem;
+}
+
+.post-body :where(p, li, dd, blockquote, h1, h2, h3, h4, h5, h6) { overflow-wrap: anywhere; }
+
+.post-body :where(h1, h2, h3, h4, h5, h6) {
+  margin: 2rem 0 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  scroll-margin-top: 24px;
+}
+
+.post-body h1 { font-size: 1.625rem; }
+.post-body h2 { font-size: 1.375rem; }
+.post-body h3 { font-size: 1.125rem; }
+.post-body :where(h4, h5, h6) { font-size: 1rem; }
+.post-body h6 { color: var(--muted); }
+
+.post-body .anchor { display: none; }
+
+.post-body svg.octicon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  vertical-align: text-bottom;
+}
+
+.post-body :where(ul, ol) { padding-left: 1.5em; }
+.post-body :where(ul, ol) :where(ul, ol) { margin-bottom: 0; }
+.post-body li + li { margin-top: 0.25em; }
+.post-body li > p { margin-bottom: 0.5em; }
+
+.post-body dt { font-weight: 600; }
+.post-body dd { margin: 0 0 0.5em 1.5em; }
+
+.post-body blockquote {
+  margin-inline: 0;
+  padding: 0 16px;
+  color: var(--muted);
+  border-left: 3px solid var(--line);
+}
+
+.post-body blockquote > :last-child { margin-bottom: 0; }
+
+.post-body hr {
+  height: 0;
+  margin-block: 32px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.post-body img,
+.post-body video {
+  max-width: 100%;
+  height: auto;
+}
+
+.post-body :where(code, kbd, samp, pre) { font-family: var(--font-mono); }
+
+.post-body code {
+  padding: 0.15em 0.35em;
+  background: var(--surface);
+  border-radius: var(--radius-small);
+  font-size: 0.875em;
+}
+
+.post-body pre {
+  padding: 16px 3rem 16px 16px;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 4;
+  overflow-wrap: normal;
+}
+
+.post-body pre code {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-size: inherit;
+  white-space: pre;
+}
+
+.post-body kbd {
+  display: inline-block;
+  padding: 0.1em 0.4em;
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-small);
+  font-size: 0.8125em;
+  line-height: 1.4;
+}
+
+/* Tables scroll inside their own box. */
+.post-body :where(markdown-accessiblity-table, .table-scroll) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.post-body > table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.post-body table {
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-body :where(markdown-accessiblity-table, .table-scroll) table { margin-bottom: 0; }
+
+.post-body :where(th, td) {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  text-align: start;
+}
+
+.post-body th {
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.post-body :where(th, td)[align="center"] { text-align: center; }
+.post-body :where(th, td)[align="right"] { text-align: end; }
+
+.post-body details {
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.post-body summary {
+  min-height: var(--hit);
+  padding-block: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.post-body details[open] { padding-bottom: 8px; }
+.post-body details[open] > summary { margin-bottom: 8px; }
+
+.post-body .contains-task-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.post-body .contains-task-list .contains-task-list { padding-left: 1.5em; }
+
+.post-body .task-list-item-checkbox {
+  margin: 0 0.5em 0 0;
+  vertical-align: middle;
+}
+
+.post-body .markdown-alert {
+  padding: 8px 16px;
+  border-left: 4px solid var(--link);
+}
+
+.post-body .markdown-alert > :last-child { margin-bottom: 0; }
+
+.post-body .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.post-body .markdown-alert-title svg { vertical-align: baseline; }
+.post-body :where(.markdown-alert-warning, .markdown-alert-caution) { border-left-color: var(--fg); }
+
+.post-body .footnotes {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.post-body sup a,
+.post-body .data-footnote-backref { text-decoration-line: none; }
+
+.post-body g-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+  font-size: 1.15em;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  vertical-align: -0.075em;
+}
+
+.post-body mjx-container[display="true"] {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 4px;
+}
+
+/* Syntax colors for the pl-* classes of the GitHub API. */
+.pl-c { color: var(--syn-comment); }
+.pl-k, .pl-ent, .pl-md, .pl-ii, .pl-bu { color: var(--syn-keyword); }
+.pl-s, .pl-pds, .pl-sr, .pl-mi1 { color: var(--syn-string); }
+.pl-c1, .pl-en, .pl-e, .pl-v, .pl-mh { color: var(--syn-constant); }
+.pl-s1, .pl-smi, .pl-pse { color: inherit; }
+.pl-mb { font-weight: 600; }
+.pl-mi { font-style: italic; }
+.pl-ii, .pl-bu { text-decoration-line: underline; }
+
+/* Copy button for code blocks. */
+.post-body .code-block {
+  position: relative;
+}
+
+.post-body .code-block > pre { margin: 0; }
+
+.copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+}
+
+.copy-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}
+
+.copy-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.copy-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.copy-btn .icon-check,
+.copy-btn[data-copied] .icon-copy { display: none; }
+.copy-btn[data-copied] .icon-check { display: block; }
+
+@media (hover: hover) {
+  .copy-btn:hover { color: var(--fg); border-color: var(--control); }
+}
+
+.copy-tip {
+  padding: 0 6px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.copy-tip:not(:empty) { opacity: 1; }</style>
+<style>.c-f9d0c4{--tag:#f9d0c4}.c-0091bd{--tag:#0091bd}.c-303030{--tag:#303030}.c-1d63ed{--tag:#1d63ed}.c-5a2a82{--tag:#5a2a82}.c-4cae4c{--tag:#4cae4c}.c-e86aa3{--tag:#e86aa3}.c-f54d27{--tag:#f54d27}.c-1f2328{--tag:#1f2328}.c-79d4fd{--tag:#79d4fd}.c-185886{--tag:#185886}.c-fc7203{--tag:#fc7203}.c-009639{--tag:#009639}.c-00005b{--tag:#00005b}.c-f8c31a{--tag:#f8c31a}.c-ff7700{--tag:#ff7700}.c-37abc7{--tag:#37abc7}.c-fbca04{--tag:#fbca04}.c-1d76db{--tag:#1d76db}.c-0e8a16{--tag:#0e8a16}</style>
+
+
+<link rel="icon" href="https://static.quitw.org/img/miku.jpg">
+
 <meta name="description" content="Make it simple. Keep it simple. // 记录折腾，记录生活。">
 <meta property="og:title" content="Purple4pur&#39;s Canvas">
 <meta property="og:description" content="Make it simple. Keep it simple. // 记录折腾，记录生活。">
@@ -17,915 +886,660 @@
 <meta property="og:url" content="https://blog.quitw.org">
 <meta property="og:image" content="https://static.quitw.org/img/miku.jpg">
 <title>Purple4pur&#39;s Canvas</title>
+<noscript><style>#filters{display:none}</style></noscript>
+
 
 </head>
-<style>
-body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 24px auto;padding: 40px;font-size: 16px;font-family: system-ui, -apple-system, "Segoe UI", sans-serif;line-height: 1.5;}
-#header{display:flex;padding-bottom:8px;border-bottom: 1px solid var(--borderColor-muted, var(--color-border-muted));margin-bottom: 16px;}
-#footer {margin-top:64px; text-align: center;font-size: 0.875rem;}
-
-</style>
-
-<style>
-.avatar {transition: transform 0.3s ease;width:64px;height:64px;object-fit: cover;}
-@media (hover:hover){.avatar:hover{transform: scale(1.1);}}
-@media (prefers-reduced-motion: reduce){.avatar{transition:none;}.avatar:hover{transform:none;}}
-.title-left .blogTitle{color:inherit;text-decoration:none;vertical-align: bottom;font-size:32px;font-weight: bold;font-family:Monaco,ui-monospace,monospace;margin:0 0 0 8px;line-height:1.2;overflow-wrap:anywhere;}
-.title-right{display:flex;margin:auto 0 0 auto;}
-.title-right button{margin-right:8px;padding:16px;}
-.title-right .circle{padding: 14px 16px;}
-
-.SideNav{width:100%;}
-.pagination a,.pagination span{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;}
-.SideNav-icon{margin-right: 16px}
-.SideNav-item .Label{color: #fff;margin-left:4px;}
-.d-flex{min-width:0;}
-.listTitle{overflow:hidden;white-space:nowrap;text-overflow: ellipsis;max-width: 100%;}
-.listLabels{white-space:nowrap;display:flex;}
-.listLabels object{max-height:16px;max-width:24px;}
-
-@media (max-width: 600px) {
-    body {padding: 12px;font-size:15px;}
-    .avatar {width:40px;height:40px;}
-    .title-left .blogTitle{vertical-align:middle;font-size:20px;}
-    .SideNav-item{padding:12px 10px;}
-    .Label{font-size:var(--text-body-size-small,10px);}
-    #buttonRSS{display:none;}
-}
-</style>
-
-
-
 <body>
-    <header id="header">
-<div class="title-left">
-    <img src="https://static.quitw.org/img/miku.jpg" class="avatar circle" id="avatarImg" alt="avatar"><h1 class="blogTitle">Purple4pur&#39;s Canvas</h1></div>
-<div class="title-right">
-    <a href="tag.html" id="buttonSearch" class="btn btn-invisible circle" title="搜索">
-        <svg class="octicon" width="16" height="16" >
-            <path id="pathSearch" fill-rule="evenodd"></path>
-        </svg>
-    </a>
-    
-    
-    <a href="rss.xml" target="_blank" id="buttonRSS" class="btn btn-invisible circle" title="RSS">
-        <svg class="octicon" width="16" height="16" >
-            <path id="pathRSS" fill-rule="evenodd"></path>
-        </svg>
-    </a>
-    <button type="button" class="btn btn-invisible circle" onclick="modeSwitch()" title="切换主题">
-        <svg class="octicon" width="16" height="16" >
-            <path id="themeSwitch" fill-rule="evenodd"></path>
-        </svg>
-    </button>
-</div>
+<a class="skip-link visually-hidden" href="#content">跳到正文</a>
+<header class="site-header frame">
+    <h1 class="site-title"><a class="brand" href="index.html"><img src="https://static.quitw.org/img/miku.jpg" alt="" width="32" height="32"><span>Purple4pur&#39;s Canvas</span></a></h1>
+    <nav class="site-nav" aria-label="站点链接">
+        <a class="icon-btn" href="rss.xml" aria-label="RSS" title="RSS"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M2.002 2.725a.75.75 0 0 1 .797-.699C8.79 2.42 13.58 7.21 13.974 13.201a.75.75 0 0 1-1.497.098 10.502 10.502 0 0 0-9.776-9.776.747.747 0 0 1-.7-.798ZM2.84 7.05h-.002a7.002 7.002 0 0 1 6.113 6.111.75.75 0 0 1-1.49.178 5.503 5.503 0 0 0-4.8-4.8.75.75 0 0 1 .179-1.489ZM2 13a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z"></path></svg></a>
+        <button type="button" class="icon-btn theme-toggle" id="themeToggle">
+            <span class="theme-to-dark" title="切换到深色主题"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M9.598 1.591a.75.75 0 01.785-.175 7 7 0 11-8.967 8.967.75.75 0 01.961-.96 5.5 5.5 0 007.046-7.046.75.75 0 01.175-.786zm1.616 1.945a7 7 0 01-7.678 7.678 5.5 5.5 0 107.678-7.678z"></path></svg><span class="visually-hidden">切换到深色主题</span></span>
+            <span class="theme-to-light" title="切换到浅色主题"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 10.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V.75A.75.75 0 018 0zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 018 13zM2.343 2.343a.75.75 0 011.061 0l1.06 1.061a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zm9.193 9.193a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061l-1.061-1.06a.75.75 0 010-1.061zM16 8a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0116 8zM3 8a.75.75 0 01-.75.75H.75a.75.75 0 010-1.5h1.5A.75.75 0 013 8zm10.657-5.657a.75.75 0 010 1.061l-1.061 1.06a.75.75 0 11-1.06-1.06l1.06-1.06a.75.75 0 011.06 0zm-9.193 9.193a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.061-1.06l1.06-1.061a.75.75 0 011.061 0z"></path></svg><span class="visually-hidden">切换到浅色主题</span></span>
+        </button>
+        <noscript><style>#themeToggle{display:none}</style></noscript>
+    </nav>
 </header>
-    <main id="content">
-<div style="margin-bottom: 16px;">Make it simple. Keep it simple. // 记录折腾，记录生活。</div>
-<nav class="SideNav border">
-<div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/64.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop1" d=""></path>
-        </svg>
-        <span class="listTitle">2026 年参战活动一览</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#fc7203;color:#1f2328"><a style="color:inherit" href="tag.html#Live活动">Live活动</a></span>
-        <span class="Label LabelTime" style="background-color:#1f883d;color:#1f2328">2026-03-19</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/70.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">AI Agent 参与运维，从配置环境中解放自己</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#185886;color:#fff"><a style="color:inherit" href="tag.html#Linux">Linux</a></span>
-        <span class="Label LabelTime" style="background-color:#1f883d;color:#1f2328">2026-12-01</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/69.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">《极简识谱练习》上线，我关于 VibeCoding 的经验和想法</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span>
-        <span class="Label LabelTime" style="background-color:#1f883d;color:#1f2328">2026-08-02</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/68.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">配置 mDNS 向局域网广播主机 - systemd-resolved, nmcli</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#185886;color:#fff"><a style="color:inherit" href="tag.html#Linux">Linux</a></span>
-        <span class="Label LabelTime" style="background-color:#1f883d;color:#1f2328">2026-06-20</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/67.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">两个月整，年轻人的第一台车：喜提方程豹钛 3</span>
-    </a>
-    <div class="listLabels">
-        <span class="Label" style="background-color:#006b75;color:#fff">1</span>
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#1f883d;color:#1f2328">2026-06-13</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/66.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">学园偶像大师 2nd H.I.F.本战现地结算</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span><span class="Label LabelName" style="background-color:#fc7203;color:#1f2328"><a style="color:inherit" href="tag.html#Live活动">Live活动</a></span>
-        <span class="Label LabelTime" style="background-color:#1f883d;color:#1f2328">2026-06-09</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/65.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">2026 年出行轨迹记录</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#1f883d;color:#1f2328">2026-04-05</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/63.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">可能是最「轻量」的 Coding CLI 使用方法</span>
-    </a>
-    <div class="listLabels">
-        <span class="Label" style="background-color:#006b75;color:#fff">1</span>
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span>
-        <span class="Label LabelTime" style="background-color:#1f883d;color:#1f2328">2026-03-18</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/62.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">架子鼓演奏《憂、燦々》的视频制作幕后 - 视频变速与同步</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#4cae4c;color:#1f2328"><a style="color:inherit" href="tag.html#FFmpeg">FFmpeg</a></span><span class="Label LabelName" style="background-color:#00005b;color:#fff"><a style="color:inherit" href="tag.html#Premiere Pro">Premiere Pro</a></span>
-        <span class="Label LabelTime" style="background-color:#1f883d;color:#1f2328">2026-02-01</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/61.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">TaskQueue - 极简的任务队列管理</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span>
-        <span class="Label LabelTime" style="background-color:#1f883d;color:#1f2328">2026-01-29</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/60.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Docker 内存管理，以及早该挂上 Traefik Compress Middleware 了</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#1d63ed;color:#fff"><a style="color:inherit" href="tag.html#Docker">Docker</a></span><span class="Label LabelName" style="background-color:#37abc7;color:#1f2328"><a style="color:inherit" href="tag.html#Traefik">Traefik</a></span>
-        <span class="Label LabelTime" style="background-color:#1f883d;color:#1f2328">2026-01-25</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/59.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">🇹🇭泰国行 Day2 | 自由海滩、卡伦海滩</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-12-30</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/58.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">🇹🇭泰国行 Day1 | 落地普吉岛、芭东海滩街区、按摩</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-12-29</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/57.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">2025 年出行轨迹记录 - 飞行及跨市铁路</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-12-19</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/56.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">新耳机极速体验报告 - 森海塞尔 ACCENTUM Plus / 原道 OriG in</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#0E8A16;color:#1f2328"><a style="color:inherit" href="tag.html#评测">评测</a></span><span class="Label LabelName" style="background-color:#F9D0C4;color:#1f2328"><a style="color:inherit" href="tag.html#3C数码">3C数码</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-12-17</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/55.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">你有这么强大的表达式进入 FFmpeg Filter</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#4cae4c;color:#1f2328"><a style="color:inherit" href="tag.html#FFmpeg">FFmpeg</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-12-04</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/54.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">咱妈呼的一口气，日音人的一场龙卷风</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#1D76DB;color:#1f2328"><a style="color:inherit" href="tag.html#胡言乱语">胡言乱语</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-11-29</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/53.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">网站增加一个 Landing Page</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-11-27</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/52.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">「连不上 Wi-Fi 了」回顾一次紧急网络问题排查</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-11-25</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/51.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">猫抓插件一键唤起 mpv 播放网页视频</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-11-13</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/50.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">最近的一些折腾 - PT, PeerBanHelper, Whisper</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-11-04</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/49.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">饭田光 fmt 昼场 + 京阿尼和音社参战回想</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#fc7203;color:#1f2328"><a style="color:inherit" href="tag.html#Live活动">Live活动</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-11-01</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/48.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">《剧院魅影》音乐剧初体验 - 超预期的精彩</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#fc7203;color:#1f2328"><a style="color:inherit" href="tag.html#Live活动">Live活动</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-26</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/47.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">【分歧路口，前途漫漫】鸡狗对邦 Day2 参战回想</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#fc7203;color:#1f2328"><a style="color:inherit" href="tag.html#Live活动">Live活动</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-13</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/46.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">川西大环线 | Day8+1 | 再见济南</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-11</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/45.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">川西大环线 | Day8 | 成都小吃、归途中转</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-10</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/44.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">川西大环线 | Day7 | 四姑娘山、火锅、川西结束</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-09</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/43.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">川西大环线 | Day6 | 藏服写真、墨石公园</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-08</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/42.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">川西大环线 | Day5 | 稻城白塔、歌舞晚宴</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-07</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/41.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">川西大环线 | Day4 | 稻城亚丁、生日 KTV 🎂</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-06</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/40.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">川西大环线 | Day3 | 新都桥、理塘、亚丁</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-05</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/39.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">川西大环线 | Day2 | 成都、红海子、格底拉姆、新都桥</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-04</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/38.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">川西大环线 | Day1 | 成都</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-03</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/37.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">复活老古董 Mac mini (2014) - 安装 Debian 13 记录</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#185886;color:#fff"><a style="color:inherit" href="tag.html#Linux">Linux</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-10-02</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/36.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">初星大运动会之旅 | 支出统计</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-09-26</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/35.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">初星大运动会之旅 | Day3 | 最后的购物、归途</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-09-22</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/34.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">初星大运动会之旅 | Day2 | 圆梦学马现地！</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span><span class="Label LabelName" style="background-color:#fc7203;color:#1f2328"><a style="color:inherit" href="tag.html#Live活动">Live活动</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-09-21</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/33.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">初星大运动会之旅 | Day1 | 踩点、场贩罚站</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-09-20</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/32.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Blog 样式优化</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-09-17</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/31.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">VPS 续命一年</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-09-14</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/30.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">How to Pull from/Push to Current Repository in Github Actions</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#1f2328;color:#fff"><a style="color:inherit" href="tag.html#GitHub">GitHub</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-09-13</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/29.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">607-615 独闯日本全记录</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#1D76DB;color:#1f2328"><a style="color:inherit" href="tag.html#胡言乱语">胡言乱语</a></span><span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span><span class="Label LabelName" style="background-color:#fc7203;color:#1f2328"><a style="color:inherit" href="tag.html#Live活动">Live活动</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-07-18</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/28.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">一路走好</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-05-07</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/27.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">YOASOBI Asia Tour in Shanghai Day1 参战回想</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#1D76DB;color:#1f2328"><a style="color:inherit" href="tag.html#胡言乱语">胡言乱语</a></span><span class="Label LabelName" style="background-color:#fc7203;color:#1f2328"><a style="color:inherit" href="tag.html#Live活动">Live活动</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-03-23</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/26.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Loop With fork-join_none and Automatic Variables</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#ff7700;color:#1f2328"><a style="color:inherit" href="tag.html#Systemverilog">Systemverilog</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-03-05</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/25.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Why My Webdav Playback Is Broken: Cloudflare&#39;s in the Middle</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-01-24</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/24.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">我的笔记本 CPU 风扇，死了</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#FBCA04;color:#1f2328"><a style="color:inherit" href="tag.html#生活记录">生活记录</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-01-18</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/23.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">2025 年 Live 及各类活动参战记录</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#fc7203;color:#1f2328"><a style="color:inherit" href="tag.html#Live活动">Live活动</a></span>
-        <span class="Label LabelTime" style="background-color:#0969da;color:#fff">2025-01-12</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/22.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">2024：新城市，新工作，新兴趣，和更远的异地恋</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#1D76DB;color:#1f2328"><a style="color:inherit" href="tag.html#胡言乱语">胡言乱语</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-12-30</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/21.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Trick the Client: Using a Custom Http Proxy</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#79d4fd;color:#1f2328"><a style="color:inherit" href="tag.html#Go">Go</a></span><span class="Label LabelName" style="background-color:#009639;color:#1f2328"><a style="color:inherit" href="tag.html#Nginx">Nginx</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-12-19</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/20.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Blog Deployment Automation: ONE Post, TWO Sites</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#1f2328;color:#fff"><a style="color:inherit" href="tag.html#GitHub">GitHub</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-12-12</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/19.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Traefik Config Snippets</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#1d63ed;color:#fff"><a style="color:inherit" href="tag.html#Docker">Docker</a></span><span class="Label LabelName" style="background-color:#37abc7;color:#1f2328"><a style="color:inherit" href="tag.html#Traefik">Traefik</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-12-11</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/18.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Allow Non-superuser to Handle One&#39;s Application Container: Finding the Solution</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#185886;color:#fff"><a style="color:inherit" href="tag.html#Linux">Linux</a></span><span class="Label LabelName" style="background-color:#1d63ed;color:#fff"><a style="color:inherit" href="tag.html#Docker">Docker</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-12-05</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/17.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Linux File Permissions</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#185886;color:#fff"><a style="color:inherit" href="tag.html#Linux">Linux</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-11-22</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/16.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Welcome, My New VPS!</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#185886;color:#fff"><a style="color:inherit" href="tag.html#Linux">Linux</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-11-19</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/15.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Docker CLI Cheat Sheet</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#1d63ed;color:#fff"><a style="color:inherit" href="tag.html#Docker">Docker</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-11-19</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/14.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Installing CLI Tools I Use on Debian/Linux</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#185886;color:#fff"><a style="color:inherit" href="tag.html#Linux">Linux</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-11-18</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/13.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">goto Repetition ([-&gt;n]) in SVA</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#ff7700;color:#1f2328"><a style="color:inherit" href="tag.html#Systemverilog">Systemverilog</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-11-15</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/12.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">H△G 1st Live in Guangzhou 参战小记</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#fc7203;color:#1f2328"><a style="color:inherit" href="tag.html#Live活动">Live活动</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-11-13</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/11.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">避免沟通漏斗，传递完整的信息</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#1D76DB;color:#1f2328"><a style="color:inherit" href="tag.html#胡言乱语">胡言乱语</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-11-09</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/10.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">AXI4 Address Break Down</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#0091bd;color:#1f2328"><a style="color:inherit" href="tag.html#AXI">AXI</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-11-08</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/9.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Example Git Config File</span>
-    </a>
-    <div class="listLabels">
-        <span class="Label" style="background-color:#006b75;color:#fff">1</span>
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#f54d27;color:#1f2328"><a style="color:inherit" href="tag.html#Git">Git</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-11-05</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/8.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">2024 年各类 Live 及展会参战记录</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#fc7203;color:#1f2328"><a style="color:inherit" href="tag.html#Live活动">Live活动</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-11-03</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/7.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">A Practical Guide to Git Submodule</span>
-    </a>
-    <div class="listLabels">
-        <span class="Label" style="background-color:#006b75;color:#fff">1</span>
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#f54d27;color:#1f2328"><a style="color:inherit" href="tag.html#Git">Git</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-11-02</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/6.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">一种更平衡听歌和上分的 maimai 选歌策略</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#1D76DB;color:#1f2328"><a style="color:inherit" href="tag.html#胡言乱语">胡言乱语</a></span><span class="Label LabelName" style="background-color:#e86aa3;color:#1f2328"><a style="color:inherit" href="tag.html#Gaming">Gaming</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-10-31</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/5.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">ROG Falchion(魔导士) RX Low Profile 键盘使用体验</span>
-    </a>
-    <div class="listLabels">
-        <span class="Label" style="background-color:#006b75;color:#fff">1</span>
-        <span class="Label LabelName" style="background-color:#0E8A16;color:#1f2328"><a style="color:inherit" href="tag.html#评测">评测</a></span><span class="Label LabelName" style="background-color:#F9D0C4;color:#1f2328"><a style="color:inherit" href="tag.html#3C数码">3C数码</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-10-29</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/4.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Git Sparse Checkout</span>
-    </a>
-    <div class="listLabels">
-        <span class="Label" style="background-color:#006b75;color:#fff">1</span>
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#f54d27;color:#1f2328"><a style="color:inherit" href="tag.html#Git">Git</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-10-26</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/3.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">爱好是一种能让自己开心的习惯</span>
-    </a>
-    <div class="listLabels">
-        
-        <span class="Label LabelName" style="background-color:#1D76DB;color:#1f2328"><a style="color:inherit" href="tag.html#胡言乱语">胡言乱语</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-10-25</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/2.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">vcs/verdi Cheat Sheet</span>
-    </a>
-    <div class="listLabels">
-        <span class="Label" style="background-color:#006b75;color:#fff">1</span>
-        <span class="Label LabelName" style="background-color:#303030;color:#fff"><a style="color:inherit" href="tag.html#Dev">Dev</a></span><span class="Label LabelName" style="background-color:#5a2a82;color:#fff"><a style="color:inherit" href="tag.html#EDA">EDA</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-10-25</span>
-    </div>
-</div><div class="SideNav-item d-flex flex-items-center flex-justify-between">
-    <a class="d-flex flex-items-center" style="color:inherit;text-decoration:none;min-width:0;" href="post/1.html">
-        <svg class="SideNav-icon octicon" style="width:16px;height:16px"><path class="svgTop0" d=""></path>
-        </svg>
-        <span class="listTitle">Hello Gmeek!</span>
-    </a>
-    <div class="listLabels">
-        <span class="Label" style="background-color:#006b75;color:#fff">2</span>
-        <span class="Label LabelName" style="background-color:#1D76DB;color:#1f2328"><a style="color:inherit" href="tag.html#胡言乱语">胡言乱语</a></span>
-        <span class="Label LabelTime" style="background-color:#bc4c00;color:#fff">2024-10-23</span>
-    </div>
+<main id="content">
+
+<div class="frame">
+<p class="subtitle">Make it simple. Keep it simple. // 记录折腾，记录生活。</p>
+<div class="filters" id="filters" role="search">
+    <div class="search">
+        <label class="visually-hidden" for="postSearch">搜索文章</label>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M15.7 13.3l-3.81-3.83A5.93 5.93 0 0 0 13 6c0-3.31-2.69-6-6-6S1 2.69 1 6s2.69 6 6 6c1.3 0 2.48-.41 3.47-1.11l3.83 3.81c.19.2.45.3.7.3.25 0 .52-.09.7-.3a.996.996 0 0 0 0-1.41v.01zM7 10.7c-2.59 0-4.7-2.11-4.7-4.7 0-2.59 2.11-4.7 4.7-4.7 2.59 0 4.7 2.11 4.7 4.7 0 2.59-2.11 4.7-4.7 4.7z"></path></svg>
+        <input id="postSearch" type="search" placeholder="搜索文章…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    </div>
+    <div class="tag-filters" role="group" aria-label="标签">
+        <button type="button" class="tag-btn" data-tag="" aria-pressed="true">全部 <span class="count">70</span></button>
+        <button type="button" class="tag-btn c-303030" data-tag="Dev" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Dev <span class="count">32</span></button>
+        <button type="button" class="tag-btn c-fbca04" data-tag="生活记录" aria-pressed="false"><span class="dot" aria-hidden="true"></span>生活记录 <span class="count">22</span></button>
+        <button type="button" class="tag-btn c-fc7203" data-tag="Live活动" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Live活动 <span class="count">11</span></button>
+        <button type="button" class="tag-btn c-1d76db" data-tag="胡言乱语" aria-pressed="false"><span class="dot" aria-hidden="true"></span>胡言乱语 <span class="count">8</span></button>
+        <button type="button" class="tag-btn c-185886" data-tag="Linux" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Linux <span class="count">7</span></button>
+        <button type="button" class="tag-btn c-1d63ed" data-tag="Docker" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Docker <span class="count">4</span></button>
+        <button type="button" class="tag-btn c-f54d27" data-tag="Git" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Git <span class="count">3</span></button>
+        <button type="button" class="tag-btn c-f9d0c4" data-tag="3C数码" aria-pressed="false"><span class="dot" aria-hidden="true"></span>3C数码 <span class="count">2</span></button>
+        <button type="button" class="tag-btn c-4cae4c" data-tag="FFmpeg" aria-pressed="false"><span class="dot" aria-hidden="true"></span>FFmpeg <span class="count">2</span></button>
+        <button type="button" class="tag-btn c-1f2328" data-tag="GitHub" aria-pressed="false"><span class="dot" aria-hidden="true"></span>GitHub <span class="count">2</span></button>
+        <button type="button" class="tag-btn c-ff7700" data-tag="Systemverilog" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Systemverilog <span class="count">2</span></button>
+        <button type="button" class="tag-btn c-37abc7" data-tag="Traefik" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Traefik <span class="count">2</span></button>
+        <button type="button" class="tag-btn c-0e8a16" data-tag="评测" aria-pressed="false"><span class="dot" aria-hidden="true"></span>评测 <span class="count">2</span></button>
+        <button type="button" class="tag-btn c-0091bd" data-tag="AXI" aria-pressed="false"><span class="dot" aria-hidden="true"></span>AXI <span class="count">1</span></button>
+        <button type="button" class="tag-btn c-5a2a82" data-tag="EDA" aria-pressed="false"><span class="dot" aria-hidden="true"></span>EDA <span class="count">1</span></button>
+        <button type="button" class="tag-btn c-e86aa3" data-tag="Gaming" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Gaming <span class="count">1</span></button>
+        <button type="button" class="tag-btn c-79d4fd" data-tag="Go" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Go <span class="count">1</span></button>
+        <button type="button" class="tag-btn c-009639" data-tag="Nginx" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Nginx <span class="count">1</span></button>
+        <button type="button" class="tag-btn c-00005b" data-tag="Premiere Pro" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Premiere Pro <span class="count">1</span></button>
+    </div>
+    <p class="filter-status" id="filterStatus" role="status" aria-live="polite">70 篇文章</p>
 </div>
-</nav>
+<section class="archive-group archive-pinned">
+<h2><svg class="pin" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="m11.294.984 3.722 3.722a1.75 1.75 0 0 1-.504 2.826l-1.327.613a3.089 3.089 0 0 0-1.707 2.084l-.584 2.454c-.317 1.332-1.972 1.8-2.94.832L5.75 11.311 1.78 15.28a.749.749 0 1 1-1.06-1.06l3.969-3.97-2.204-2.204c-.968-.968-.5-2.623.832-2.94l2.454-.584a3.08 3.08 0 0 0 2.084-1.707l.613-1.327a1.75 1.75 0 0 1 2.826-.504ZM6.283 9.723l2.732 2.731a.25.25 0 0 0 .42-.119l.584-2.454a4.586 4.586 0 0 1 2.537-3.098l1.328-.613a.25.25 0 0 0 .072-.404l-3.722-3.722a.25.25 0 0 0-.404.072l-.613 1.328a4.584 4.584 0 0 1-3.098 2.537l-2.454.584a.25.25 0 0 0-.119.42l2.731 2.732Z"></path></svg>置顶</h2>
+<ol class="post-list">
+
+<li class="post-row">
+    <time class="row-date" datetime="2026-03-19">2026-03-19</time>
+    <a class="row-title" href="post/64.html">2026 年参战活动一览</a>
+    <span class="row-tags"><a class="row-tag c-fc7203" href="#tag=Live%E6%B4%BB%E5%8A%A8"><span class="dot" aria-hidden="true"></span>Live活动</a></span>
+</li>
+</ol>
+</section>
+<section class="archive-group">
+<h2>2026</h2>
+<ol class="post-list">
+
+<li class="post-row">
+    <time class="row-date" datetime="2026-12-01">12-01</time>
+    <a class="row-title" href="post/70.html">AI Agent 参与运维，从配置环境中解放自己</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-185886" href="#tag=Linux"><span class="dot" aria-hidden="true"></span>Linux</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2026-08-02">08-02</time>
+    <a class="row-title" href="post/69.html">《极简识谱练习》上线，我关于 VibeCoding 的经验和想法</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2026-06-20">06-20</time>
+    <a class="row-title" href="post/68.html">配置 mDNS 向局域网广播主机 - systemd-resolved, nmcli</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-185886" href="#tag=Linux"><span class="dot" aria-hidden="true"></span>Linux</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2026-06-13">06-13</time>
+    <a class="row-title" href="post/67.html">两个月整，年轻人的第一台车：喜提方程豹钛 3</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2026-06-09">06-09</time>
+    <a class="row-title" href="post/66.html">学园偶像大师 2nd H.I.F.本战现地结算</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a><a class="row-tag c-fc7203" href="#tag=Live%E6%B4%BB%E5%8A%A8"><span class="dot" aria-hidden="true"></span>Live活动</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2026-04-05">04-05</time>
+    <a class="row-title" href="post/65.html">2026 年出行轨迹记录</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2026-03-18">03-18</time>
+    <a class="row-title" href="post/63.html">可能是最「轻量」的 Coding CLI 使用方法</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2026-02-01">02-01</time>
+    <a class="row-title" href="post/62.html">架子鼓演奏《憂、燦々》的视频制作幕后 - 视频变速与同步</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-4cae4c" href="#tag=FFmpeg"><span class="dot" aria-hidden="true"></span>FFmpeg</a><a class="row-tag c-00005b" href="#tag=Premiere%20Pro"><span class="dot" aria-hidden="true"></span>Premiere Pro</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2026-01-29">01-29</time>
+    <a class="row-title" href="post/61.html">TaskQueue - 极简的任务队列管理</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2026-01-25">01-25</time>
+    <a class="row-title" href="post/60.html">Docker 内存管理，以及早该挂上 Traefik Compress Middleware 了</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-1d63ed" href="#tag=Docker"><span class="dot" aria-hidden="true"></span>Docker</a><a class="row-tag c-37abc7" href="#tag=Traefik"><span class="dot" aria-hidden="true"></span>Traefik</a></span>
+</li>
+</ol>
+</section>
+<section class="archive-group">
+<h2>2025</h2>
+<ol class="post-list">
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-12-30">12-30</time>
+    <a class="row-title" href="post/59.html">🇹🇭泰国行 Day2 | 自由海滩、卡伦海滩</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-12-29">12-29</time>
+    <a class="row-title" href="post/58.html">🇹🇭泰国行 Day1 | 落地普吉岛、芭东海滩街区、按摩</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-12-19">12-19</time>
+    <a class="row-title" href="post/57.html">2025 年出行轨迹记录 - 飞行及跨市铁路</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-12-17">12-17</time>
+    <a class="row-title" href="post/56.html">新耳机极速体验报告 - 森海塞尔 ACCENTUM Plus / 原道 OriG in</a>
+    <span class="row-tags"><a class="row-tag c-0e8a16" href="#tag=%E8%AF%84%E6%B5%8B"><span class="dot" aria-hidden="true"></span>评测</a><a class="row-tag c-f9d0c4" href="#tag=3C%E6%95%B0%E7%A0%81"><span class="dot" aria-hidden="true"></span>3C数码</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-12-04">12-04</time>
+    <a class="row-title" href="post/55.html">你有这么强大的表达式进入 FFmpeg Filter</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-4cae4c" href="#tag=FFmpeg"><span class="dot" aria-hidden="true"></span>FFmpeg</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-11-29">11-29</time>
+    <a class="row-title" href="post/54.html">咱妈呼的一口气，日音人的一场龙卷风</a>
+    <span class="row-tags"><a class="row-tag c-1d76db" href="#tag=%E8%83%A1%E8%A8%80%E4%B9%B1%E8%AF%AD"><span class="dot" aria-hidden="true"></span>胡言乱语</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-11-27">11-27</time>
+    <a class="row-title" href="post/53.html">网站增加一个 Landing Page</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-11-25">11-25</time>
+    <a class="row-title" href="post/52.html">「连不上 Wi-Fi 了」回顾一次紧急网络问题排查</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-11-13">11-13</time>
+    <a class="row-title" href="post/51.html">猫抓插件一键唤起 mpv 播放网页视频</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-11-04">11-04</time>
+    <a class="row-title" href="post/50.html">最近的一些折腾 - PT, PeerBanHelper, Whisper</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-11-01">11-01</time>
+    <a class="row-title" href="post/49.html">饭田光 fmt 昼场 + 京阿尼和音社参战回想</a>
+    <span class="row-tags"><a class="row-tag c-fc7203" href="#tag=Live%E6%B4%BB%E5%8A%A8"><span class="dot" aria-hidden="true"></span>Live活动</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-26">10-26</time>
+    <a class="row-title" href="post/48.html">《剧院魅影》音乐剧初体验 - 超预期的精彩</a>
+    <span class="row-tags"><a class="row-tag c-fc7203" href="#tag=Live%E6%B4%BB%E5%8A%A8"><span class="dot" aria-hidden="true"></span>Live活动</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-13">10-13</time>
+    <a class="row-title" href="post/47.html">【分歧路口，前途漫漫】鸡狗对邦 Day2 参战回想</a>
+    <span class="row-tags"><a class="row-tag c-fc7203" href="#tag=Live%E6%B4%BB%E5%8A%A8"><span class="dot" aria-hidden="true"></span>Live活动</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-11">10-11</time>
+    <a class="row-title" href="post/46.html">川西大环线 | Day8+1 | 再见济南</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-10">10-10</time>
+    <a class="row-title" href="post/45.html">川西大环线 | Day8 | 成都小吃、归途中转</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-09">10-09</time>
+    <a class="row-title" href="post/44.html">川西大环线 | Day7 | 四姑娘山、火锅、川西结束</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-08">10-08</time>
+    <a class="row-title" href="post/43.html">川西大环线 | Day6 | 藏服写真、墨石公园</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-07">10-07</time>
+    <a class="row-title" href="post/42.html">川西大环线 | Day5 | 稻城白塔、歌舞晚宴</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-06">10-06</time>
+    <a class="row-title" href="post/41.html">川西大环线 | Day4 | 稻城亚丁、生日 KTV 🎂</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-05">10-05</time>
+    <a class="row-title" href="post/40.html">川西大环线 | Day3 | 新都桥、理塘、亚丁</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-04">10-04</time>
+    <a class="row-title" href="post/39.html">川西大环线 | Day2 | 成都、红海子、格底拉姆、新都桥</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-03">10-03</time>
+    <a class="row-title" href="post/38.html">川西大环线 | Day1 | 成都</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-10-02">10-02</time>
+    <a class="row-title" href="post/37.html">复活老古董 Mac mini (2014) - 安装 Debian 13 记录</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-185886" href="#tag=Linux"><span class="dot" aria-hidden="true"></span>Linux</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-09-26">09-26</time>
+    <a class="row-title" href="post/36.html">初星大运动会之旅 | 支出统计</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-09-22">09-22</time>
+    <a class="row-title" href="post/35.html">初星大运动会之旅 | Day3 | 最后的购物、归途</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-09-21">09-21</time>
+    <a class="row-title" href="post/34.html">初星大运动会之旅 | Day2 | 圆梦学马现地！</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a><a class="row-tag c-fc7203" href="#tag=Live%E6%B4%BB%E5%8A%A8"><span class="dot" aria-hidden="true"></span>Live活动</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-09-20">09-20</time>
+    <a class="row-title" href="post/33.html">初星大运动会之旅 | Day1 | 踩点、场贩罚站</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-09-17">09-17</time>
+    <a class="row-title" href="post/32.html">Blog 样式优化</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-09-14">09-14</time>
+    <a class="row-title" href="post/31.html">VPS 续命一年</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-09-13">09-13</time>
+    <a class="row-title" href="post/30.html">How to Pull from/Push to Current Repository in Github Actions</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-1f2328" href="#tag=GitHub"><span class="dot" aria-hidden="true"></span>GitHub</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-07-18">07-18</time>
+    <a class="row-title" href="post/29.html">607-615 独闯日本全记录</a>
+    <span class="row-tags"><a class="row-tag c-1d76db" href="#tag=%E8%83%A1%E8%A8%80%E4%B9%B1%E8%AF%AD"><span class="dot" aria-hidden="true"></span>胡言乱语</a><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a><a class="row-tag c-fc7203" href="#tag=Live%E6%B4%BB%E5%8A%A8"><span class="dot" aria-hidden="true"></span>Live活动</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-05-07">05-07</time>
+    <a class="row-title" href="post/28.html">一路走好</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-03-23">03-23</time>
+    <a class="row-title" href="post/27.html">YOASOBI Asia Tour in Shanghai Day1 参战回想</a>
+    <span class="row-tags"><a class="row-tag c-1d76db" href="#tag=%E8%83%A1%E8%A8%80%E4%B9%B1%E8%AF%AD"><span class="dot" aria-hidden="true"></span>胡言乱语</a><a class="row-tag c-fc7203" href="#tag=Live%E6%B4%BB%E5%8A%A8"><span class="dot" aria-hidden="true"></span>Live活动</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-03-05">03-05</time>
+    <a class="row-title" href="post/26.html">Loop With fork-join_none and Automatic Variables</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-ff7700" href="#tag=Systemverilog"><span class="dot" aria-hidden="true"></span>Systemverilog</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-01-24">01-24</time>
+    <a class="row-title" href="post/25.html">Why My Webdav Playback Is Broken: Cloudflare&#39;s in the Middle</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-01-18">01-18</time>
+    <a class="row-title" href="post/24.html">我的笔记本 CPU 风扇，死了</a>
+    <span class="row-tags"><a class="row-tag c-fbca04" href="#tag=%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95"><span class="dot" aria-hidden="true"></span>生活记录</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2025-01-12">01-12</time>
+    <a class="row-title" href="post/23.html">2025 年 Live 及各类活动参战记录</a>
+    <span class="row-tags"><a class="row-tag c-fc7203" href="#tag=Live%E6%B4%BB%E5%8A%A8"><span class="dot" aria-hidden="true"></span>Live活动</a></span>
+</li>
+</ol>
+</section>
+<section class="archive-group">
+<h2>2024</h2>
+<ol class="post-list">
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-12-30">12-30</time>
+    <a class="row-title" href="post/22.html">2024：新城市，新工作，新兴趣，和更远的异地恋</a>
+    <span class="row-tags"><a class="row-tag c-1d76db" href="#tag=%E8%83%A1%E8%A8%80%E4%B9%B1%E8%AF%AD"><span class="dot" aria-hidden="true"></span>胡言乱语</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-12-19">12-19</time>
+    <a class="row-title" href="post/21.html">Trick the Client: Using a Custom Http Proxy</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-79d4fd" href="#tag=Go"><span class="dot" aria-hidden="true"></span>Go</a><a class="row-tag c-009639" href="#tag=Nginx"><span class="dot" aria-hidden="true"></span>Nginx</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-12-12">12-12</time>
+    <a class="row-title" href="post/20.html">Blog Deployment Automation: ONE Post, TWO Sites</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-1f2328" href="#tag=GitHub"><span class="dot" aria-hidden="true"></span>GitHub</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-12-11">12-11</time>
+    <a class="row-title" href="post/19.html">Traefik Config Snippets</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-1d63ed" href="#tag=Docker"><span class="dot" aria-hidden="true"></span>Docker</a><a class="row-tag c-37abc7" href="#tag=Traefik"><span class="dot" aria-hidden="true"></span>Traefik</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-12-05">12-05</time>
+    <a class="row-title" href="post/18.html">Allow Non-superuser to Handle One&#39;s Application Container: Finding the Solution</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-185886" href="#tag=Linux"><span class="dot" aria-hidden="true"></span>Linux</a><a class="row-tag c-1d63ed" href="#tag=Docker"><span class="dot" aria-hidden="true"></span>Docker</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-11-22">11-22</time>
+    <a class="row-title" href="post/17.html">Linux File Permissions</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-185886" href="#tag=Linux"><span class="dot" aria-hidden="true"></span>Linux</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-11-19">11-19</time>
+    <a class="row-title" href="post/16.html">Welcome, My New VPS!</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-185886" href="#tag=Linux"><span class="dot" aria-hidden="true"></span>Linux</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-11-19">11-19</time>
+    <a class="row-title" href="post/15.html">Docker CLI Cheat Sheet</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-1d63ed" href="#tag=Docker"><span class="dot" aria-hidden="true"></span>Docker</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-11-18">11-18</time>
+    <a class="row-title" href="post/14.html">Installing CLI Tools I Use on Debian/Linux</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-185886" href="#tag=Linux"><span class="dot" aria-hidden="true"></span>Linux</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-11-15">11-15</time>
+    <a class="row-title" href="post/13.html">goto Repetition ([-&gt;n]) in SVA</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-ff7700" href="#tag=Systemverilog"><span class="dot" aria-hidden="true"></span>Systemverilog</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-11-13">11-13</time>
+    <a class="row-title" href="post/12.html">H△G 1st Live in Guangzhou 参战小记</a>
+    <span class="row-tags"><a class="row-tag c-fc7203" href="#tag=Live%E6%B4%BB%E5%8A%A8"><span class="dot" aria-hidden="true"></span>Live活动</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-11-09">11-09</time>
+    <a class="row-title" href="post/11.html">避免沟通漏斗，传递完整的信息</a>
+    <span class="row-tags"><a class="row-tag c-1d76db" href="#tag=%E8%83%A1%E8%A8%80%E4%B9%B1%E8%AF%AD"><span class="dot" aria-hidden="true"></span>胡言乱语</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-11-08">11-08</time>
+    <a class="row-title" href="post/10.html">AXI4 Address Break Down</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-0091bd" href="#tag=AXI"><span class="dot" aria-hidden="true"></span>AXI</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-11-05">11-05</time>
+    <a class="row-title" href="post/9.html">Example Git Config File</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-f54d27" href="#tag=Git"><span class="dot" aria-hidden="true"></span>Git</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-11-03">11-03</time>
+    <a class="row-title" href="post/8.html">2024 年各类 Live 及展会参战记录</a>
+    <span class="row-tags"><a class="row-tag c-fc7203" href="#tag=Live%E6%B4%BB%E5%8A%A8"><span class="dot" aria-hidden="true"></span>Live活动</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-11-02">11-02</time>
+    <a class="row-title" href="post/7.html">A Practical Guide to Git Submodule</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-f54d27" href="#tag=Git"><span class="dot" aria-hidden="true"></span>Git</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-10-31">10-31</time>
+    <a class="row-title" href="post/6.html">一种更平衡听歌和上分的 maimai 选歌策略</a>
+    <span class="row-tags"><a class="row-tag c-1d76db" href="#tag=%E8%83%A1%E8%A8%80%E4%B9%B1%E8%AF%AD"><span class="dot" aria-hidden="true"></span>胡言乱语</a><a class="row-tag c-e86aa3" href="#tag=Gaming"><span class="dot" aria-hidden="true"></span>Gaming</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-10-29">10-29</time>
+    <a class="row-title" href="post/5.html">ROG Falchion(魔导士) RX Low Profile 键盘使用体验</a>
+    <span class="row-tags"><a class="row-tag c-0e8a16" href="#tag=%E8%AF%84%E6%B5%8B"><span class="dot" aria-hidden="true"></span>评测</a><a class="row-tag c-f9d0c4" href="#tag=3C%E6%95%B0%E7%A0%81"><span class="dot" aria-hidden="true"></span>3C数码</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-10-26">10-26</time>
+    <a class="row-title" href="post/4.html">Git Sparse Checkout</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-f54d27" href="#tag=Git"><span class="dot" aria-hidden="true"></span>Git</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-10-25">10-25</time>
+    <a class="row-title" href="post/3.html">爱好是一种能让自己开心的习惯</a>
+    <span class="row-tags"><a class="row-tag c-1d76db" href="#tag=%E8%83%A1%E8%A8%80%E4%B9%B1%E8%AF%AD"><span class="dot" aria-hidden="true"></span>胡言乱语</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-10-25">10-25</time>
+    <a class="row-title" href="post/2.html">vcs/verdi Cheat Sheet</a>
+    <span class="row-tags"><a class="row-tag c-303030" href="#tag=Dev"><span class="dot" aria-hidden="true"></span>Dev</a><a class="row-tag c-5a2a82" href="#tag=EDA"><span class="dot" aria-hidden="true"></span>EDA</a></span>
+</li>
+
+<li class="post-row">
+    <time class="row-date" datetime="2024-10-23">10-23</time>
+    <a class="row-title" href="post/1.html">Hello Gmeek!</a>
+    <span class="row-tags"><a class="row-tag c-1d76db" href="#tag=%E8%83%A1%E8%A8%80%E4%B9%B1%E8%AF%AD"><span class="dot" aria-hidden="true"></span>胡言乱语</a></span>
+</li>
+</ol>
+</section>
+
+<p class="empty" id="noPosts" hidden>没有找到文章</p>
+</div>
+
 </main>
-    <footer id="footer"><div id="footer1">Copyright © <span id="copyrightYear"></span> <a href="index.html">Purple4pur&#39;s Canvas</a></div>
-<div id="footer2">
-    <span id="runday"></span>
-    <span><a href="sitemap.txt" target="_blank">Sitemap</a> • </span>
-    <span><a href="https://github.com/purple4pur/purple4pur.github.io" target="_blank">Source Code</a> • </span>
-    <span>Powered by <a href="https://meekdai.com/Gmeek.html" target="_blank" rel="noopener noreferrer">Gmeek</a> - <a href="https://github.com/purple4pur/Gmeek" target="_blank" rel="noopener noreferrer">forked</a></span>
-</div>
-
-
+<footer class="site-footer frame">
+<p>© 2026 <a href="index.html">Purple4pur&#39;s Canvas</a><span aria-hidden="true"> · </span><a href="rss.xml">RSS</a><span aria-hidden="true"> · </span><a href="sitemap.txt">Sitemap</a><span aria-hidden="true"> · </span><a href="https://github.com/purple4pur/purple4pur.github.io">Source code</a></p>
+<p><span id="runDays" hidden></span>Powered by <a href="https://meekdai.com/Gmeek.html" target="_blank" rel="noopener noreferrer">Gmeek</a> (<a href="https://github.com/purple4pur/Gmeek" target="_blank" rel="noopener noreferrer">fork</a>)<span aria-hidden="true"> · </span>
+</p>
 <script>
-var now=new Date();
-document.getElementById("copyrightYear").innerHTML=now.getFullYear();
-
-if("10/23/2024"!=""){
-    var startSite=new Date("10/23/2024");
-    var diff=now.getTime()-startSite.getTime();
-    var diffDay=Math.floor(diff/(1000*60*60*24));
-    document.getElementById("runday").innerHTML="本站存活 "+diffDay+" 天"+" • ";
-}
-</script></footer>
-</body>
-<script>
-var IconList={"moon": "M9.598 1.591a.75.75 0 01.785-.175 7 7 0 11-8.967 8.967.75.75 0 01.961-.96 5.5 5.5 0 007.046-7.046.75.75 0 01.175-.786zm1.616 1.945a7 7 0 01-7.678 7.678 5.5 5.5 0 107.678-7.678z", "post": "M0 3.75C0 2.784.784 2 1.75 2h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 14H1.75A1.75 1.75 0 0 1 0 12.25Zm1.75-.25a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25v-8.5a.25.25 0 0 0-.25-.25ZM3.5 6.25a.75.75 0 0 1 .75-.75h7a.75.75 0 0 1 0 1.5h-7a.75.75 0 0 1-.75-.75Zm.75 2.25h4a.75.75 0 0 1 0 1.5h-4a.75.75 0 0 1 0-1.5Z", "rss": "M2.002 2.725a.75.75 0 0 1 .797-.699C8.79 2.42 13.58 7.21 13.974 13.201a.75.75 0 0 1-1.497.098 10.502 10.502 0 0 0-9.776-9.776.747.747 0 0 1-.7-.798ZM2.84 7.05h-.002a7.002 7.002 0 0 1 6.113 6.111.75.75 0 0 1-1.49.178 5.503 5.503 0 0 0-4.8-4.8.75.75 0 0 1 .179-1.489ZM2 13a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z", "search": "M15.7 13.3l-3.81-3.83A5.93 5.93 0 0 0 13 6c0-3.31-2.69-6-6-6S1 2.69 1 6s2.69 6 6 6c1.3 0 2.48-.41 3.47-1.11l3.83 3.81c.19.2.45.3.7.3.25 0 .52-.09.7-.3a.996.996 0 0 0 0-1.41v.01zM7 10.7c-2.59 0-4.7-2.11-4.7-4.7 0-2.59 2.11-4.7 4.7-4.7 2.59 0 4.7 2.11 4.7 4.7 0 2.59-2.11 4.7-4.7 4.7z", "sun": "M8 10.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V.75A.75.75 0 018 0zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 018 13zM2.343 2.343a.75.75 0 011.061 0l1.06 1.061a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zm9.193 9.193a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061l-1.061-1.06a.75.75 0 010-1.061zM16 8a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0116 8zM3 8a.75.75 0 01-.75.75H.75a.75.75 0 010-1.5h1.5A.75.75 0 013 8zm10.657-5.657a.75.75 0 010 1.061l-1.061 1.06a.75.75 0 11-1.06-1.06l1.06-1.06a.75.75 0 011.06 0zm-9.193 9.193a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.061-1.06l1.06-1.061a.75.75 0 011.061 0z", "sync": "M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z", "upload": "M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z M11.78 4.72a.749.749 0 1 1-1.06 1.06L8.75 3.811V9.5a.75.75 0 0 1-1.5 0V3.811L5.28 5.78a.749.749 0 1 1-1.06-1.06l3.25-3.25a.749.749 0 0 1 1.06 0l3.25 3.25Z"};
-var utterancesLoad=0;
-
-let themeSettings={
-    "dark": ["dark","moon","#00f0ff","dark-blue"],
-    "light": ["light","sun","#ff5000","github-light"],
-    "auto": ["auto","sync","","preferred-color-scheme"]
-};
-function changeTheme(mode, icon, color, utheme){
-    document.documentElement.setAttribute("data-color-mode",mode);
-    document.getElementById("themeSwitch").setAttribute("d",value=IconList[icon]);
-    document.getElementById("themeSwitch").parentNode.style.color=color;
-    if(utterancesLoad==1){utterancesTheme(utheme);}
-}
-function modeSwitch(){
-    let currentMode=document.documentElement.getAttribute('data-color-mode');
-    let newMode = currentMode === "light" ? "dark" : currentMode === "dark" ? "auto" : "light";
-    localStorage.setItem("meek_theme", newMode);
-    if(themeSettings[newMode]){
-        changeTheme(...themeSettings[newMode]);
+(() => {
+    const days = Math.floor((Date.now() - new Date("10/23/2024").getTime()) / 86400000);
+    const runDays = document.getElementById("runDays");
+    if (days >= 0) {
+        runDays.textContent = "\u672c\u7ad9\u5b58\u6d3b " + days + " \u5929" + " · ";
+        runDays.hidden = false;
     }
-}
-function utterancesTheme(theme){
-    const message={type:'set-theme',theme: theme};
-    const iframe=document.getElementsByClassName('utterances-frame')[0];
-    iframe.contentWindow.postMessage(message,'https://utteranc.es');
-}
-if(themeSettings[theme]){changeTheme(...themeSettings[theme]);}
-console.log("\n %c Gmeek last https://github.com/Meekdai/Gmeek \n","padding:5px 0;background:#02d81d;color:#fff");
+})();
+</script>
+</footer>
+<script>
+(() => {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    const media = matchMedia("(prefers-color-scheme: dark)");
+    const key = "meek_theme";
+    const stored = () => {
+        try {
+            const value = localStorage.getItem(key);
+            return value === "light" || value === "dark" ? value : null;
+        } catch (error) {
+            return null;
+        }
+    };
+    const current = () => meta.content === "light" || meta.content === "dark" ? meta.content : (media.matches ? "dark" : "light");
+    const syncComments = () => {
+        const frame = document.querySelector("iframe.utterances-frame");
+        if (frame) {
+            frame.contentWindow.postMessage({type: "set-theme", theme: "github-" + current()}, "https://utteranc.es");
+        }
+    };
+    window.meekCommentTheme = () => "github-" + current();
+    document.getElementById("themeToggle").addEventListener("click", () => {
+        const target = current() === "dark" ? "light" : "dark";
+        const system = media.matches ? "dark" : "light";
+        try {
+            if (target === system) {
+                localStorage.removeItem(key);
+            } else {
+                localStorage.setItem(key, target);
+            }
+        } catch (error) {}
+        meta.content = target === system ? "light dark" : target;
+        syncComments();
+    });
+    addEventListener("storage", (event) => {
+        if (event.key === key || event.key === null) {
+            meta.content = stored() || "light dark";
+            syncComments();
+        }
+    });
+    media.addEventListener("change", syncComments);
+})();
 </script>
 
 <script>
-document.getElementById("pathSearch").setAttribute("d",IconList["search"]);
-document.getElementById("pathRSS").setAttribute("d",IconList["rss"]);
-iconTOP=document.getElementsByClassName("svgTop1");
-iconPost=document.getElementsByClassName("svgTop0");
-for(var i=0;i<iconTOP.length;i++){
-    iconTOP[i].setAttribute("d",IconList["upload"]);
-    iconTOP[i].parentNode.style.color="red";
-}
-for(var i=0;i<iconPost.length;i++){
-    iconPost[i].setAttribute("d",IconList["post"]);
-}
+(() => {
+    const filters = document.getElementById("filters");
+    const input = document.getElementById("postSearch");
+    const status = document.getElementById("filterStatus");
+    const empty = document.getElementById("noPosts");
+    const buttons = [...filters.querySelectorAll(".tag-btn")];
+    const groups = [...document.querySelectorAll(".archive-group")];
+    const rows = [...document.querySelectorAll(".post-row")].map((row) => ({
+        row,
+        title: row.querySelector(".row-title").textContent.toLowerCase(),
+        tags: [...row.querySelectorAll(".row-tag")].map((tag) => tag.textContent),
+    }));
+    const knownTags = new Set(buttons.map((button) => button.dataset.tag));
+    const suffix = " \u7bc7\u6587\u7ae0";
+    let state = {tag: "", q: ""};
+    let timer;
 
+    const readHash = () => {
+        const params = new URLSearchParams(location.hash.slice(1));
+        let tag = params.get("tag") || "";
+        let q = params.get("q") || "";
+        if (!knownTags.has(tag)) {
+            q = q || tag;
+            tag = "";
+        }
+        return {tag, q};
+    };
 
+    const writeHash = () => {
+        const params = new URLSearchParams();
+        if (state.tag) params.set("tag", state.tag);
+        if (state.q) params.set("q", state.q);
+        const hash = params.toString();
+        history.replaceState(null, "", hash ? "#" + hash : location.pathname + location.search);
+    };
 
+    const apply = (delay = 0) => {
+        const q = state.q.trim().toLowerCase();
+        let shown = 0;
+        for (const item of rows) {
+            const visible = (!state.tag || item.tags.includes(state.tag))
+                && (!q || item.title.includes(q) || item.tags.some((tag) => tag.toLowerCase().includes(q)));
+            item.row.hidden = !visible;
+            if (visible) shown++;
+        }
+        for (const group of groups) {
+            group.hidden = !group.querySelector(".post-row:not([hidden])");
+        }
+        for (const button of buttons) {
+            button.setAttribute("aria-pressed", String(button.dataset.tag === state.tag));
+        }
+        empty.hidden = shown > 0;
+        clearTimeout(timer);
+        timer = setTimeout(() => { status.textContent = shown + suffix; }, delay);
+    };
 
+    input.addEventListener("input", (event) => {
+        if (event.isComposing) return;
+        state.q = input.value;
+        writeHash();
+        apply(400);
+    });
+    input.addEventListener("compositionend", () => input.dispatchEvent(new Event("input")));
+
+    for (const button of buttons) {
+        button.addEventListener("click", () => {
+            const tag = button.dataset.tag;
+            state.tag = state.tag === tag ? "" : tag;
+            writeHash();
+            apply();
+        });
+    }
+
+    document.addEventListener("click", (event) => {
+        const link = event.target.closest(".row-tag");
+        if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        state.tag = link.textContent;
+        writeHash();
+        apply();
+        buttons.find((button) => button.dataset.tag === state.tag)?.focus();
+    });
+
+    addEventListener("hashchange", () => {
+        state = readHash();
+        input.value = state.q;
+        apply();
+    });
+
+    state = readHash();
+    if (state.tag || state.q) {
+        input.value = state.q;
+        writeHash();
+        apply();
+    }
+})();
 </script>
 <script defer src='https://cloud.umami.is/script.js' data-website-id='cfd90545-def3-4dd7-ba67-2f9fb7be4165'></script><script defer src='https://app.rybbit.io/api/script.js' data-site-id='1687'></script><script src='//instant.page/5.2.0' type='module' integrity='sha384-jnZyxPjiipYXnSU0ygqeac2q7CVYMbh84q0uHVRRxEtvFPiQYbXWUorga2aqZJ0z'></script>
 
+</body>
 </html>
